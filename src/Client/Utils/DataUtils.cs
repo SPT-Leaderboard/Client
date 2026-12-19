@@ -393,27 +393,4 @@ public static class DataUtils
             return Convert.ToBase64String(hashBytes);
         }
     }
-    
-    public static string LoadFromEmbeddedResource(string resourceName)
-    {
-        try
-        {
-            using var stream = Assembly.GetManifestResourceStream(resourceName);
-            if (stream == null)
-            {
-                Logger.LogDebugInfo($"[ZoneTracker] Embedded resource '{resourceName}' not found");
-                return null;
-            }
-
-            using var reader = new StreamReader(stream);
-            var json = reader.ReadToEnd();
-
-            return json;
-        }
-        catch (Exception ex)
-        {
-            Logger.LogDebugInfo($"[ZoneTracker] Error loading embedded zones: {ex.Message}");
-            return null;
-        }
-    }
 }

@@ -34,8 +34,6 @@ namespace SPTLeaderboard
         public bool cachedPlayerModelPreview;
         public bool engLocaleLoaded;
         public bool configLimitsUpdated;
-        public bool configZonesUpdated;
-        public bool busyHandsPatchesEnabled;
 #if DEBUG || BETA
         public Action Tick;
 #endif

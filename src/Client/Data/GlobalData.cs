@@ -15,10 +15,6 @@ public static class GlobalData
     public const string BaseSptVersion = "5.0";
     
     public const int HeartbeatCooldownSeconds = 60;
-    public const int ZoneTrackerCheckIntervalMs = 500;
-    
-    public const string SafeContainerKey = "578f8782245977354405a1e3";
-    public const string ComputerContainerKey = "59139c2186f77411564f8e42";
     
     // URLs
     public static string HeartbeatUrl = $"{Settings.Instance.PhpEndpoint.Value}{Settings.Instance.PhpPath.Value}heartbeat/v2.php";
@@ -26,7 +22,6 @@ public static class GlobalData
     public static string IconUrl = $"{Settings.Instance.PhpEndpoint.Value}{Settings.Instance.PhpPath.Value}client/avatar_processor.php";
     public static string PreRaidUrl = $"{Settings.Instance.PhpEndpoint.Value}{Settings.Instance.PhpPath.Value}client/api_sync.php";
     public static string ConfigUrl = $"{Settings.Instance.PhpEndpoint.Value}{Settings.Instance.PhpPath.Value}client/get_config.php";
-    public static string ZonesConfigUrl = $"{Settings.Instance.PhpEndpoint.Value}{Settings.Instance.PhpPath.Value}client/data/map_zones.json";
     
     // Paths
     private static string _sptRootPath = Path.GetFullPath(Path.Combine(BepInEx.Paths.PluginPath, "..", "..")); 
@@ -36,9 +31,6 @@ public static class GlobalData
     public static string UserModsPath = Path.GetFullPath(Path.Combine(_sptRootPath, "user", "mods")); 
     public static string LeaderboardIconPath = Path.GetFullPath(Path.Combine(_sptRootPath, "BepInEx", "plugins", "SPT-Leaderboard", "SavedIcon.png"));
     public static string LeaderboardFullImagePath = Path.GetFullPath(Path.Combine(_sptRootPath, "BepInEx", "plugins", "SPT-Leaderboard", "SavedFull.png"));
-    public static string ZonesConfig = Path.GetFullPath(Path.Combine(_sptRootPath, "BepInEx", "plugins", "SPT-Leaderboard", "map_zones.json"));
-
-    public static string ZonesEmbeddedConfig = "SPTLeaderboard.BuildScripts.map_zones.json";
     
     // Limits equipment capacity
     public static EquipmentData EquipmentLimits = new()
@@ -47,7 +39,7 @@ public static class GlobalData
         Pockets = 6,
         Backpack = 48,
         SecuredContainer = 12,
-        Stash = 850
+        Stash = 1520
     };
     
     public static readonly Dictionary<string, string> TraderMap = new() {

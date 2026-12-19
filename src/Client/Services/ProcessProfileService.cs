@@ -37,7 +37,7 @@ namespace SPTLeaderboard.Services
             if (session.Profile == null)
                 return;
 
-            // Keep on game thread: Profile / ZoneTracker / loot lists are not safe from a worker thread,
+            // Keep on game thread: Profile / loot lists are not safe from a worker thread,
             // and JsonConvert on a worker still races if payloads hold live references to those collections.
             var isScavRaid = localRaidSettings.playerSide == ESideType.Savage;
             var sessionData = GetSessionData(session);
