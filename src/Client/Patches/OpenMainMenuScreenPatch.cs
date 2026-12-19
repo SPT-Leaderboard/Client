@@ -67,5 +67,12 @@ namespace SPTLeaderboard.Patches
             
             return true;
         }
+
+        [PatchPostfix]
+        static void Postfix()
+        {
+            if (Settings.Instance.EnableSendData.Value)
+                LeaderboardPlugin.Instance.RetryFullBodyIconInMenu();
+        }
     }
 }

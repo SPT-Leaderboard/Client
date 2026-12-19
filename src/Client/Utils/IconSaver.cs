@@ -20,6 +20,7 @@ namespace SPTLeaderboard.Utils
         public IconSaver(IntPtr pointer) : base(pointer) { }
 
         private bool _fullBodyCaptureInProgress;
+        private bool _retryFullBodyInMenu;
         private ItemIcon _presetIcon;
         private PlayerModelView _targetPlayerModelView;
         private readonly CancellationTokenSource _destroyCancellation = new();
@@ -61,7 +62,18 @@ namespace SPTLeaderboard.Utils
                 return;
 
             _fullBodyCaptureInProgress = true;
-            _ = WaitForLoadingCompleteAsync(_destroyCancellation.Token);
+            _retryFullBodyInMenu = false;
+            _ = WaitForLoadingCompleteAsync(true, _destroyCancellation.Token);
+        }
+
+        internal void RetryFullBodyIconInMenu()
+        {
+            if (!_retryFullBodyInMenu || _fullBodyCaptureInProgress)
+                return;
+
+            _retryFullBodyInMenu = false;
+            _fullBodyCaptureInProgress = true;
+            _ = WaitForLoadingCompleteAsync(false, _destroyCancellation.Token);
         }
         
         /// <summary>
@@ -123,7 +135,7 @@ namespace SPTLeaderboard.Utils
         /// <summary>
         /// Method when player model initialized and loaded
         /// </summary>
-        private void CaptureFullBodyIcon()
+        private bool CaptureFullBodyIcon()
         {
             var camera = _targetPlayerModelView.transform.Find("Camera_inventory")?.GetComponent<Camera>();
             var renderTexture = camera ? camera.targetTexture : null;
@@ -134,7 +146,7 @@ namespace SPTLeaderboard.Utils
             {
                 Logger.LogWarning("[FullBodyIcon] No preview camera or render texture");
                 LogPreviewHierarchy();
-                return;
+                return false;
             }
 
             RenderTexture ownedTexture = null;
@@ -155,8 +167,10 @@ namespace SPTLeaderboard.Utils
                     camera.Render();
                 }
 
-                if (!CaptureFromRenderTexture(renderTexture, GlobalData.LeaderboardFullImagePath))
+                bool saved = CaptureFromRenderTexture(renderTexture, GlobalData.LeaderboardFullImagePath);
+                if (!saved)
                     Logger.LogWarning("[FullBodyIcon] Full-body icon was not saved");
+                return saved;
             }
             finally
             {
@@ -359,8 +373,9 @@ namespace SPTLeaderboard.Utils
         /// <summary>
         /// Little latency for capture screenshot FullBody
         /// </summary>
-        private async Task WaitForLoadingCompleteAsync(CancellationToken cancellationToken = default)
+        private async Task WaitForLoadingCompleteAsync(bool fromMatchConfirmation, CancellationToken cancellationToken)
         {
+            bool saved = false;
             try
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -378,7 +393,9 @@ namespace SPTLeaderboard.Utils
                 }
 
                 var load = _targetPlayerModelView.Show(profile, null, null, 0f, null, false);
-                Logger.LogDebugInfo("[FullBodyIcon] Starting PMC preview on the match confirmation screen");
+                Logger.LogDebugInfo(fromMatchConfirmation
+                    ? "[FullBodyIcon] Starting PMC preview on the match confirmation screen"
+                    : "[FullBodyIcon] Retrying PMC preview in the main menu");
                 long deadline = Environment.TickCount64 + 15000;
                 while (_targetPlayerModelView && !load.IsCompleted && Environment.TickCount64 < deadline)
                 {
@@ -411,7 +428,7 @@ namespace SPTLeaderboard.Utils
 
                 await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
                 if (clonePlayerModelViewObj)
-                    CaptureFullBodyIcon();
+                    saved = CaptureFullBodyIcon();
                 else
                     Logger.LogWarning("[FullBodyIcon] Model view was destroyed before capture");
             }
@@ -439,6 +456,7 @@ namespace SPTLeaderboard.Utils
                         Destroy(clonePlayerModelViewObj);
                     clonePlayerModelViewObj = null;
                     _targetPlayerModelView = null;
+                    _retryFullBodyInMenu = fromMatchConfirmation && !saved && !cancellationToken.IsCancellationRequested;
                     _fullBodyCaptureInProgress = false;
                 }
             }

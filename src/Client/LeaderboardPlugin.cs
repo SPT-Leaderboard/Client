@@ -216,6 +216,12 @@ namespace SPTLeaderboard
             _iconSaver.CreateFullBodyIcon();
         }
         
+        internal void RetryFullBodyIconInMenu()
+        {
+            if (_iconSaver)
+                _iconSaver.RetryFullBodyIconInMenu();
+        }
+
         /// <summary>
         /// Caching player model view for future actions
         /// </summary>
