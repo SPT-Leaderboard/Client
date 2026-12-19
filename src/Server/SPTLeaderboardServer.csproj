@@ -29,6 +29,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <Reference Include="$(SptRuntimeDir)\0Harmony.dll" Private="false" />
       <Reference Include="$(SptRuntimeDir)\SPTarkov.Server.Core.dll" Private="false" />
       <Reference Include="$(SptRuntimeDir)\SPTarkov.Common.dll" Private="false" />
       <Reference Include="$(SptRuntimeDir)\SPTarkov.DI.dll" Private="false" />

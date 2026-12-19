@@ -51,7 +51,7 @@ namespace SPTLeaderboard.Services
         /// </summary>
         private bool ShouldProcessProfile()
         {
-            if (Settings.Instance.EnableSendData.Value)
+            if (Settings.CanSend)
             {
                 if (Settings.Instance.ModCasualMode.Value)
                 {

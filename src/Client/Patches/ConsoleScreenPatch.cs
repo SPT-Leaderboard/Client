@@ -23,7 +23,7 @@ namespace SPTLeaderboard.Patches
         [PatchPrefix]
         static bool Prefix(string input)
         {
-            if (!Settings.Instance.EnableSendData.Value)
+            if (!Settings.CanSend)
                 return true;
 
             if (!input.Contains("debug t") || !input.Contains("fps"))

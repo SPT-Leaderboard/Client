@@ -18,7 +18,7 @@ namespace SPTLeaderboard.Patches
         [PatchPostfix]
         private static void Postfix()
         {
-            if (!Settings.Instance.EnableSendData.Value)
+            if (!Settings.CanSend)
                 return;
             
             HeartbeatSender.Send(PlayerState.IN_HIDEOUT);

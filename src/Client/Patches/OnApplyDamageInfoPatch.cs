@@ -16,7 +16,7 @@ namespace SPTLeaderboard.Patches
         [PatchPrefix]
         static bool Prefix(EFT.Ballistics.DamageInfo damageInfo, EBodyPart bodyPartType, EBodyPartColliderType colliderType)
         {
-            if (!Settings.Instance.EnableSendData.Value)
+            if (!Settings.CanSend)
                 return true;
             
             Utils.Logger.LogDebugWarning("[ProcessShot Local] Hit");

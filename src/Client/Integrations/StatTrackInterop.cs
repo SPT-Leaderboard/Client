@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using BepInEx;
 using BepInEx.Unity.IL2CPP;
 using Newtonsoft.Json;
-using SPTushonka.Common.Http;
 using SPTLeaderboard.Data;
 using SPTLeaderboard.Data.Internal;
 using SPTLeaderboard.Services;
@@ -35,7 +34,7 @@ public static class StatTrackInterop
         {
             try
             {
-                string json = RequestHandler.GetJson("/stattrack/load");
+                string json = Seasonal.SeasonalSession.LoadStatTrack();
                 WeaponInfoOutOfRaid = JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, CustomizedObject>>>(json);
                 return WeaponInfoOutOfRaid;
             }

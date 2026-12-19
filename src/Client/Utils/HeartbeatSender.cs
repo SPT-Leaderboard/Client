@@ -14,9 +14,11 @@ namespace SPTLeaderboard.Utils
         private static DateTime _lastSendTime = DateTime.MinValue;
         private static PlayerState _lastSentState;
 
+        internal static void ResetCooldown() => _lastSendTime = DateTime.MinValue;
+
         public static void Send(PlayerState playerState)
         {
-            if (!Settings.Instance.EnableSendData.Value)
+            if (!Settings.CanSend)
                 return;
 
             if (Singleton<PreloaderUI>.Instantiated)
@@ -42,7 +44,7 @@ namespace SPTLeaderboard.Utils
 
                 request.OnFail = (error, code) =>
                 {
-                    if (Settings.Instance.EnableSendData.Value)
+                    if (Settings.CanSend)
                         ServerErrorHandler.HandleError(error, code);
                 };
 
@@ -71,7 +73,7 @@ namespace SPTLeaderboard.Utils
         
         public static void SendInRaid(PlayerState playerState = PlayerState.IN_RAID)
         {
-            if (!Settings.Instance.EnableSendData.Value)
+            if (!Settings.CanSend)
                 return;
 
             if (Singleton<PreloaderUI>.Instantiated)
@@ -90,7 +92,7 @@ namespace SPTLeaderboard.Utils
 
                 request.OnFail = (error, code) =>
                 {
-                    if (Settings.Instance.EnableSendData.Value)
+                    if (Settings.CanSend)
                         ServerErrorHandler.HandleError(error, code);
                 };
 

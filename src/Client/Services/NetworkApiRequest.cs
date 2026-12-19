@@ -36,6 +36,7 @@ namespace SPTLeaderboard.Services
         private int _maxRetries = 2;
         private bool _started;
 
+        internal Action OnSkipped;
         public Action<string, long> OnSuccess;
         public Action<string, long> OnFail;
 
@@ -69,13 +70,16 @@ namespace SPTLeaderboard.Services
             _ = RunAsync(_destroyCancellation.Token);
         }
 
-        private async Task RunAsync(CancellationToken cancellationToken)
+        private async Task RunAsync(CancellationToken destroyed)
         {
+            using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(destroyed, Seasonal.SeasonalSession.Lifetime);
+            var cancellationToken = lifetime.Token;
+            bool completed = false;
             try
             {
-                if (_method == HttpMethod.Post && !Settings.Instance.EnableSendData.Value)
+                if (!Settings.CanSend)
                 {
-                    Logger.LogDebugWarning("Sending data is disabled, skipping POST request");
+                    Logger.LogDebugWarning("Leaderboard inactive, skipping request");
                     return;
                 }
 
@@ -106,6 +110,8 @@ namespace SPTLeaderboard.Services
 
                 var (success, body, code) = await SendWithRetriesAsync(cancellationToken);
                 cancellationToken.ThrowIfCancellationRequested();
+                if (!Settings.CanSend) return;
+                completed = true;
                 if (success)
                 {
                     if (reportKey != null)
@@ -124,7 +130,7 @@ namespace SPTLeaderboard.Services
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
-                // Unity destroyed the request object.
+                // The request was destroyed or the player switched profiles.
             }
             catch (Exception ex)
             {
@@ -132,6 +138,7 @@ namespace SPTLeaderboard.Services
             }
             finally
             {
+                if (!completed) OnSkipped?.Invoke();
                 if (this)
                     Destroy(gameObject);
             }
@@ -143,6 +150,8 @@ namespace SPTLeaderboard.Services
             int timeoutSeconds = Settings.Instance.ConnectionTimeout.Value;
             for (int attempt = 0; ; attempt++)
             {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (!Settings.CanSend) return (false, "Inactive profile", 0);
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 if (timeoutSeconds > 0)
                     timeout.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));

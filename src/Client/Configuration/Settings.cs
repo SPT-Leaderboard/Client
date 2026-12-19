@@ -11,6 +11,8 @@ namespace SPTLeaderboard.Configuration
 	{
 		public static Settings Instance { get; private set; }
 
+		internal static bool CanSend => Instance.EnableSendData.Value && Seasonal.SeasonalSession.IsActive;
+
 		public ConfigEntry<bool> EnableSendData;
 		public ConfigEntry<bool> IsHardcore;
 		public ConfigEntry<bool> ShowPointsNotification;

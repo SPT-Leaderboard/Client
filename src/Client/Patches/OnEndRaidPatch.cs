@@ -21,7 +21,7 @@ namespace SPTLeaderboard.Patches
         {
             LeaderboardPlugin.Instance.StopInRaidHeartbeat();
 
-            if (!Settings.Instance.EnableSendData.Value)
+            if (!Settings.CanSend)
                 return true;
 
             HeartbeatSender.Send(results.result == ExitStatus.Transit ? PlayerState.IN_TRANSIT : PlayerState.RAID_END);
@@ -33,7 +33,7 @@ namespace SPTLeaderboard.Patches
         [PatchPostfix]
         static void Postfix(LocalRaidSettings settings, SessionResult results)
         {
-            if (!Settings.Instance.EnableSendData.Value)
+            if (!Settings.CanSend)
                 return;
 
             try

@@ -22,7 +22,7 @@ namespace SPTLeaderboard.Patches
         [PatchPrefix]
         static bool Prefix(ESideType side)
         {
-            if (!Settings.Instance.EnableSendData.Value)
+            if (!Settings.CanSend)
                 return true;
             if (side == ESideType.Pmc)
             {

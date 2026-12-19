@@ -15,13 +15,14 @@ namespace SPTLeaderboard.Integrations
     
         public static void OnPausePostfix()
         {
+            if (!Configuration.Settings.CanSend) return;
             lastPauseTime = DateTime.UtcNow;
             Utils.Logger.LogInfo("[PauseModInterop] PAUSE");
         }
 
         public static void OnUnpausePostfix()
         {
-            if (lastPauseTime.HasValue)
+            if (Configuration.Settings.CanSend && lastPauseTime.HasValue)
             {
                 totalPausedTime += DateTime.UtcNow - lastPauseTime.Value;
                 Utils.Logger.LogInfo("[PauseModInterop] UNPAUSE");

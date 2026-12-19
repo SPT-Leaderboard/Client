@@ -26,7 +26,7 @@ namespace SPTLeaderboard.Patches
         static bool Prefix()
         {
             Utils.Logger.LogDebugWarning("Player opened accept match screen");
-            if (!Settings.Instance.EnableSendData.Value)
+            if (!Settings.CanSend)
                 return true;
 
             if (!Settings.Instance.ModCasualMode.Value)
@@ -90,7 +90,7 @@ namespace SPTLeaderboard.Patches
         [PatchPostfix]
         static void Postfix()
         {
-            if (Settings.Instance.EnableSendData.Value)
+            if (Settings.CanSend)
                 LeaderboardPlugin.Instance.CreateIconFullBodyPlayer();
         }
     }

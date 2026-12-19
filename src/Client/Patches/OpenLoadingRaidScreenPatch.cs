@@ -23,7 +23,7 @@ namespace SPTLeaderboard.Patches
         [PatchPrefix]
         static bool Prefix()
         {
-            if (!Settings.Instance.EnableSendData.Value)
+            if (!Settings.CanSend)
                 return true;
             
             Utils.Logger.LogDebugWarning("Player opened Loading raid screen");

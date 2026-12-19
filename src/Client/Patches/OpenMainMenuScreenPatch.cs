@@ -26,6 +26,9 @@ namespace SPTLeaderboard.Patches
         [PatchPrefix]
         static bool Prefix()
         {
+            if (!Settings.CanSend)
+                return true;
+
             if (!LeaderboardPlugin.Instance.cachedPlayerModelPreview)
             {
                 LeaderboardPlugin.Instance.CacheFullBodyPlayerModelView();
@@ -56,8 +59,6 @@ namespace SPTLeaderboard.Patches
                 ConfigUpdater.UpdateEquipmentLimits();
             }
             
-            if (!Settings.Instance.EnableSendData.Value)
-                return true;
             
             if (!PlayerHelper.HasRaidStarted())
             {
@@ -71,7 +72,7 @@ namespace SPTLeaderboard.Patches
         [PatchPostfix]
         static void Postfix()
         {
-            if (Settings.Instance.EnableSendData.Value)
+            if (Settings.CanSend)
                 LeaderboardPlugin.Instance.RetryFullBodyIconInMenu();
         }
     }

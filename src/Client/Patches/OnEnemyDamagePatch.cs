@@ -26,7 +26,7 @@ namespace SPTLeaderboard.Patches
             bool isHeavyDamage,
             float distance)
         {
-            if (!Settings.Instance.EnableSendData.Value)
+            if (!Settings.CanSend)
                 return;
             
             if (damage.Weapon is not EFT.InventoryLogic.ThrowWeap)

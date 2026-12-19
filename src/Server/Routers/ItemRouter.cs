@@ -18,6 +18,6 @@ public class ItemRouter : StaticRouter
 
    private static List<RouteAction> GetRoutes()
       => [
-         new RouteAction<ItemPricesRequestData>("/SPTLB/GetItemPrices", async (url, data, sessionId, output, cancellationToken) => await _callbacks.HandleItemPrices(data))
+         new RouteAction<ItemPricesRequestData>("/SPTLB/GetItemPrices", async (url, data, sessionId, output, cancellationToken) => await _callbacks.HandleItemPrices(data, sessionId))
       ];
 }

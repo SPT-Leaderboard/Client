@@ -14,6 +14,9 @@ namespace SPTLeaderboard.Patches
         [PatchPostfix]
         static void Postfix(Player __instance, AddItemEventArgs eventArgs)
         {
+            if (!Configuration.Settings.CanSend)
+                return;
+
             if (__instance == PlayerHelper.Instance.Player)
             {
                 foreach (var item in eventArgs.Item.GetAllItems())

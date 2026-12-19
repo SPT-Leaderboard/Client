@@ -14,11 +14,13 @@ using SPTLeaderboard.Enums;
 using SPTLeaderboard.Integrations;
 using SPTLeaderboard.Patches;
 using SPTLeaderboard.Services;
+using SPTLeaderboard.Seasonal;
 using SPTLeaderboard.Utils;
 using UnityEngine;
 
 namespace SPTLeaderboard
 {
+    [BepInIncompatibility("com.seasonalcharacters.client")]
     [BepInPlugin("harmonyzt.SPTLeaderboard", "SPTLeaderboard.Client", "5.2.0")]
     public class LeaderboardPlugin : BasePlugin
     {
@@ -84,6 +86,12 @@ namespace SPTLeaderboard
             ClassInjector.RegisterTypeInIl2Cpp<IconSaver>();
             ClassInjector.RegisterTypeInIl2Cpp<NetworkApiRequest>();
             
+            new ProfileCreationPatch().Enable();
+            new BackendSessionPatch().Enable();
+            new CharacterSelectionPatch().Enable();
+            new SeasonalRaidMatchingPatch().Enable();
+            new WebsiteBoardPatch().Enable();
+            new WebsiteBoardPendingPatch().Enable();
             new OpenMainMenuScreenPatch().Enable();
             new OpenInventoryScreenPatch().Enable();
             new OpenAcceptMatchScreenPatch().Enable();
@@ -170,6 +178,7 @@ namespace SPTLeaderboard
 
         internal void Update()
         {
+            if (!SeasonalSession.SeasonalSelected) return;
             UpdateInRaidHeartbeat();
             HandleKeybind();
 #if DEBUG || BETA
@@ -268,7 +277,7 @@ namespace SPTLeaderboard
         /// </remarks>
         public static void SendProfileIcon(Texture2D texture, bool isFullBody)
         {
-            if (!Settings.Instance.EnableSendData.Value)
+            if (!Settings.CanSend)
                 return;
 
             var request = NetworkApiRequest.Create(GlobalData.IconUrl);
@@ -280,7 +289,7 @@ namespace SPTLeaderboard
 
             request.OnFail = (error, code) =>
             {
-                if (Settings.Instance.EnableSendData.Value)
+                if (Settings.CanSend)
                     ServerErrorHandler.HandleError(error, code);
             };
                     
@@ -321,10 +330,10 @@ namespace SPTLeaderboard
         /// </remarks>
         public static void SendRaidData(object data)
         {
-            if (!Settings.Instance.EnableSendData.Value)
+            if (!Settings.CanSend)
                 return;
 
-            _ = SendRaidDataAsync(data, CancellationToken.None);
+            _ = SendRaidDataAsync(data, SeasonalSession.Lifetime);
         }
         
         /// <summary>
@@ -332,7 +341,7 @@ namespace SPTLeaderboard
         /// </summary>
         private static async Task SendRaidDataAsync(object data, CancellationToken cancellationToken)
         {
-            if (!Settings.Instance.EnableSendData.Value)
+            if (!Settings.CanSend)
                 return;
 
             // Serialize and compute hash in background thread to avoid blocking main thread
@@ -353,6 +362,9 @@ namespace SPTLeaderboard
                 return;
             }
             
+            if (cancellationToken.IsCancellationRequested || !Settings.CanSend)
+                return;
+
             lock (RaidDataLock)
             {
                 bool isHashExpired = (DateTime.Now - _lastSentDataTime).TotalSeconds > HASH_EXPIRY_SECONDS;
@@ -375,6 +387,14 @@ namespace SPTLeaderboard
             }
 
             var request = NetworkApiRequest.Create(GlobalData.ProfileUrl);
+            request.OnSkipped = () =>
+            {
+                lock (RaidDataLock)
+                {
+                    _isSendingRaidData = false;
+                    _lastSentDataHash = null;
+                }
+            };
 
             request.OnSuccess = (response, code) =>
             {
@@ -387,7 +407,7 @@ namespace SPTLeaderboard
                 
                 Utils.Logger.LogInfo($"[SendRaidDataAsync] OnSuccess {response}");
 
-                if (!Settings.Instance.EnableSendData.Value)
+                if (!Settings.CanSend)
                     return;
 
                 try
@@ -424,7 +444,7 @@ namespace SPTLeaderboard
                     _lastSentDataTime = DateTime.MinValue;
                 }
                 
-                if (Settings.Instance.EnableSendData.Value)
+                if (Settings.CanSend)
                     ServerErrorHandler.HandleError(error, code);
             };
             
@@ -450,7 +470,7 @@ namespace SPTLeaderboard
         /// </remarks>
         public static void SendPreRaidData(object data)
         {
-            if (!Settings.Instance.EnableSendData.Value)
+            if (!Settings.CanSend)
                 return;
 
             var request = NetworkApiRequest.Create(GlobalData.PreRaidUrl);
@@ -462,7 +482,7 @@ namespace SPTLeaderboard
 
             request.OnFail = (error, code) =>
             {
-                if (Settings.Instance.EnableSendData.Value)
+                if (Settings.CanSend)
                     ServerErrorHandler.HandleError(error, code);
             };
 

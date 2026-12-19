@@ -17,6 +17,9 @@ namespace SPTLeaderboard.Patches
         [PatchPostfix]
         public static void PatchPostfix(RaidSettingsWindow __instance)
         {
+            if (!Configuration.Settings.CanSend)
+                return;
+
             var raidSettings = __instance._raidSettings;
 
             LeaderboardPlugin.Instance.SavedRaidSettingsData = new RaidSettingsData

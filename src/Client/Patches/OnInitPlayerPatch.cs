@@ -16,6 +16,9 @@ namespace SPTLeaderboard.Patches
         [PatchPostfix]
         static void PostFix(Player __instance, Task __result)
         {
+            if (!Configuration.Settings.CanSend)
+                return;
+
             var plugin = LeaderboardPlugin.Instance;
             if (__result.IsCompleted)
             {
@@ -36,7 +39,7 @@ namespace SPTLeaderboard.Patches
 
             void SetLocalPlayer()
             {
-                if (__result.Status == TaskStatus.RanToCompletion && __instance && __instance.IsYourPlayer)
+                if (Configuration.Settings.CanSend && __result.Status == TaskStatus.RanToCompletion && __instance && __instance.IsYourPlayer)
                     PlayerHelper.Instance.Player = __instance;
             }
         }

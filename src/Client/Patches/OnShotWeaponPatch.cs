@@ -21,7 +21,7 @@ namespace SPTLeaderboard.Patches
         [PatchPrefix]
         static bool Prefix(Weapon weapon, Ammo ammo)
         {
-            if (!Settings.Instance.EnableSendData.Value)
+            if (!Settings.CanSend)
                 return true;
             PlayerHelper.LastActionState = ActionState.FIRED;
             return true;

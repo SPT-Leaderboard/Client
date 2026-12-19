@@ -15,7 +15,7 @@ namespace SPTLeaderboard.Patches
         [PatchPostfix]
         static void PostFix(EFT.Ballistics.DamageInfo damageInfo, EBodyPart bodyPart, EBodyPartColliderType bodyPartCollider, EArmorPlateCollider armorPlateCollider, EFT.Ballistics.ShotId shotId)
         {
-            if (!Settings.Instance.EnableSendData.Value)
+            if (!Settings.CanSend)
                 return;
         
             Utils.Logger.LogDebugWarning("[ProcessShot ObservedClientBridge] Hit");

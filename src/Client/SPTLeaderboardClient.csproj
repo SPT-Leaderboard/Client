@@ -19,7 +19,7 @@
     <ItemGroup>
         <ProjectReference Include="..\Server\SPTLeaderboardServer.csproj" ReferenceOutputAssembly="false" />
         <Reference Include="$(InteropDir)\PlayerEnums.dll" Private="false" />
-        <Reference Include="$(InteropDir)\Il2CppSystem.dll;$(InteropDir)\Diz.Binding.dll" Private="false" />
+        <Reference Include="$(InteropDir)\Il2CppSystem.Core.dll;$(InteropDir)\Il2CppSystem.dll;$(InteropDir)\Diz.Binding.dll" Private="false" />
         <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
         <Reference Include="$(BepInExDir)\core\0Harmony.dll;$(BepInExDir)\core\BepInEx.Core.dll;$(BepInExDir)\core\BepInEx.Unity.IL2CPP.dll;$(BepInExDir)\core\Il2CppInterop.Runtime.dll;$(BepInExDir)\core\SemanticVersioning.dll" Private="false" />
         <Reference Include="$(SptPluginsDir)\SPTushonka.Common.dll;$(SptPluginsDir)\SPTushonka.Reflection.dll" Private="false" />

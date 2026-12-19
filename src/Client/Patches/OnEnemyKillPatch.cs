@@ -26,7 +26,7 @@ namespace SPTLeaderboard.Patches
             WildSpawnType role,
             float distance)
         {
-            if (!Settings.Instance.EnableSendData.Value)
+            if (!Settings.CanSend)
                 return true;
             
             IObserverToPlayerBridge player = damage.Player;
