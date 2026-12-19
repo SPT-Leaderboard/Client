@@ -15,7 +15,6 @@ using SPTLeaderboard.Integrations;
 using SPTLeaderboard.Patches;
 using SPTLeaderboard.Services;
 using SPTLeaderboard.Utils;
-using SPTLeaderboard.Utils.Zones;
 using UnityEngine;
 
 namespace SPTLeaderboard
@@ -98,14 +97,12 @@ namespace SPTLeaderboard
             new OnInitPlayerPatch().Enable();
             new OnEnemyDamagePatch().Enable();
             new OnEnemyKillPatch().Enable();
-            new PlayerOnDeadPatch().Enable();
             new OnPlayerAddedItem().Enable();
             new OnPlayerRemovedItem().Enable();
             new WeaponModdingScreenPatch().Enable();
             new TraderScreensGroupPatch().Enable();
             new RagfairScreenPatch().Enable();
             new ClickESideScreenPatch().Enable();
-            new OpenStashPanelShowPatch().Enable();
             new OnShotWeaponPatch().Enable();
             if (!FikaInterop.IsCheckedFikaCore)
             {
@@ -168,15 +165,6 @@ namespace SPTLeaderboard
             {
                 Utils.Logger.LogInfo("Pause Mod not loaded.");
             }
-            
-#if DEBUG || BETA
-            ClassInjector.RegisterTypeInIl2Cpp<ZoneTrackerService>();
-            ClassInjector.RegisterTypeInIl2Cpp<ZoneInterface>();
-            ClassInjector.RegisterTypeInIl2Cpp<ZoneDebugRenderer>();
-            ClassInjector.RegisterTypeInIl2Cpp<ZoneOverlay>();
-            new OnGameWorldStartPatch().Enable();
-            new OnGameWorldDisposePatch().Enable();
-#endif
             
             AddComponent<LeaderboardLoop>();
             Utils.Logger.LogInfo("Successful loaded!");
@@ -532,13 +520,6 @@ namespace SPTLeaderboard
         #endregion
         
         public TrackingLoot TrackingLoot { get; } = new();
-
-        public ZoneTrackerService ZoneTrackerService { get; set; }
-        public ZoneRepository ZoneRepository { get; set; }
-        
-#if DEBUG || BETA
-        public ZoneInterface ZoneInterface { get; set; }
-#endif
     }
 
     public class LeaderboardLoop : MonoBehaviour

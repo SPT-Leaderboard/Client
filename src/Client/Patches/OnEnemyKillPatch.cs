@@ -34,12 +34,6 @@ namespace SPTLeaderboard.Patches
             {
                 return true;
             }
-            
-            var zoneTracker = LeaderboardPlugin.Instance?.ZoneTrackerService;
-            if (zoneTracker != null && zoneTracker.CurrentZone != null)
-            {
-                zoneTracker.OnEnemyKilledInZone(damage, role.ToStringNoBox(), distance, bodyPart);
-            }
 
             PlayerHelper.LastActionState = ActionState.KILLED_ENEMY;
 #if DEBUG
@@ -48,8 +42,7 @@ namespace SPTLeaderboard.Patches
             Utils.Logger.LogDebugWarning($"[OnEnemyKill] " +
                 $"distance={distance:F1}, " +
                 $"role={role.ToStringNoBox()}, " +
-                $"bodyPart={bodyPart}, " +
-                $"zone={zoneTracker?.CurrentZone?.Name ?? "None"}");
+                $"bodyPart={bodyPart}");
             
             return true;
         }

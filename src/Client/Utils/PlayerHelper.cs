@@ -73,8 +73,6 @@ public class PlayerHelper
     
     public Player Player { get; set; }
 
-    public Vector3 LastDeathPosition { get; set; } = Vector3.zero;
-
     public Vector3 CurrentPosition => Instance.Player.PlayerBones.transform.position;
 
     public static ActionState LastActionState

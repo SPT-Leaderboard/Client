@@ -342,8 +342,7 @@ namespace SPTLeaderboard.Services
                 totalDamage =
                     (int)pmcData.EftStats.SessionCounters.GetFloat(EFT.Counters.PredefinedCounters.CauseBodyDamage);
                 damageTaken = (int)pmcData.EftStats.SessionCounters.GetFloat(EFT.Counters.PredefinedCounters.BloodLoss);
-
-                Logger.LogDebugWarning($"Death coordinates {PlayerHelper.Instance.LastDeathPosition}");
+                
                 Logger.LogDebugWarning("\n");
                 Logger.LogDebugWarning($"[Session Counter] KilledPmc {killedPmc}");
                 Logger.LogDebugWarning($"[Session Counter] KilledSavage {killedSavage}");
@@ -522,7 +521,6 @@ namespace SPTLeaderboard.Services
                 IsHardcore = Settings.Instance.IsHardcore.Value,
                 HasOtherFikaPlayers = LeaderboardPlugin.Instance.HasOtherFikaPlayers,
                 RaidSettingsData = LeaderboardPlugin.Instance.SavedRaidSettingsData?.Clone() ?? new RaidSettingsData(),
-                ZoneTrackerData = LeaderboardPlugin.Instance.ZoneTrackerService?.CurrentRaidData?.Clone() ?? new ZoneTrackerData()
             };
         }
 
@@ -559,7 +557,6 @@ namespace SPTLeaderboard.Services
                 LongestShot = longestShot,
                 LongestHeadshot = longestHeadshot,
                 AverageShot = averageShot,
-                DiedPosition = new PlayerCoordinates(PlayerHelper.Instance.LastDeathPosition),
                 BossKills = killedBoss,
                 SavageKills = killedSavage,
                 ModWeaponStats = processedStatTrackData,
@@ -612,7 +609,6 @@ namespace SPTLeaderboard.Services
                 LongestShot = longestShot,
                 LongestHeadshot = longestHeadshot,
                 AverageShot = averageShot,
-                DiedPosition = new PlayerCoordinates(PlayerHelper.Instance.LastDeathPosition),
                 BossKills = killedBoss,
                 SavageKills = killedSavage,
                 ModWeaponStats = processedStatTrackData,

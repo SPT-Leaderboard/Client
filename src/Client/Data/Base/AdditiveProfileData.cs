@@ -71,9 +71,6 @@ namespace SPTLeaderboard.Data.Base
         [JsonProperty("RaidSettings")]
         public RaidSettingsData RaidSettingsData = baseData.RaidSettingsData;
         
-        [JsonProperty("ZoneTrackerData")]
-        public ZoneTrackerData ZoneTrackerData = baseData.ZoneTrackerData;
-        
         #endregion
         
         [JsonProperty("discFromRaid")]
@@ -81,8 +78,10 @@ namespace SPTLeaderboard.Data.Base
         
         [JsonProperty("agressorName")]
         public string AgressorName { get; set; }
+        
         [JsonProperty("agressorCategory")]
         public string AgressorCategory { get; set; }
+        
         [JsonProperty("agressorBodyPart")]
         public string AgressorBodyPart { get; set; }
         
@@ -124,9 +123,6 @@ namespace SPTLeaderboard.Data.Base
         
         [JsonProperty("lastRaidAverageShot")]
         public float AverageShot { get; set; }
-        
-        [JsonProperty("diedPosition")]
-        public PlayerCoordinates DiedPosition { get; set; }
         
         [JsonProperty("savageKills")]
         public int SavageKills { get; set; }
@@ -213,7 +209,6 @@ namespace SPTLeaderboard.Data.Base
                 IsHardcore = original.IsHardcore,
                 HasOtherFikaPlayers = original.HasOtherFikaPlayers,
                 RaidSettingsData = original.RaidSettingsData,
-                ZoneTrackerData = original.ZoneTrackerData
             })
             {
                 DiscFromRaid = original.DiscFromRaid,
@@ -233,7 +228,6 @@ namespace SPTLeaderboard.Data.Base
                 LongestShot = original.LongestShot,
                 LongestHeadshot = 0,
                 AverageShot = original.AverageShot,
-                DiedPosition = original.DiedPosition,
                 SavageKills = original.SavageKills,
                 BossKills = original.BossKills,
                 ModWeaponStats = original.ModWeaponStats,

@@ -56,11 +56,6 @@ namespace SPTLeaderboard.Patches
                 ConfigUpdater.UpdateEquipmentLimits();
             }
             
-            if (!LeaderboardPlugin.Instance.configZonesUpdated)
-            {
-                ConfigUpdater.UpdateZones();
-            }
-            
             if (!Settings.Instance.EnableSendData.Value)
                 return true;
             

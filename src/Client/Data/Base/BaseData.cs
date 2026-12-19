@@ -67,9 +67,5 @@ namespace SPTLeaderboard.Data.Base
 
         [JsonProperty("password")]
         public string Password { get; set; }
-        
-        [JsonProperty("ZoneTrackerData")]
-        public ZoneTrackerData ZoneTrackerData { get; set; }
-
     }
 }

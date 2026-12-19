@@ -31,7 +31,6 @@ namespace SPTLeaderboard.Patches
             LeaderboardPlugin.Instance.CreateIconPlayer();
             LeaderboardPlugin.Instance.StartInRaidHeartbeat();
             Utils.Logger.LogDebugWarning("[State] Player started raid");
-            PlayerHelper.Instance.LastDeathPosition = Vector3.zero;
             return true;
         }
     }
