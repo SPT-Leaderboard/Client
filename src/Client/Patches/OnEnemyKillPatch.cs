@@ -1,8 +1,6 @@
-using System.Collections.Generic;
 using System.Reflection;
 using EFT;
-using EFT.HealthSystem;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using SPTLeaderboard.Configuration;
 using SPTLeaderboard.Enums;
 using SPTLeaderboard.Services;
@@ -24,29 +22,15 @@ namespace SPTLeaderboard.Patches
         [PatchPrefix]
         static bool Prefix(
             EFT.Ballistics.DamageInfo damage,
-            EDamageType lethalDamageType,
             EBodyPart bodyPart,
-            EPlayerSide playerSide,
             WildSpawnType role,
-            string playerAccountId,
-            string playerProfileId,
-            string playerName,
-            string groupId,
-            int level,
-            int killExp,
-            float distance,
-            int hour,
-            List<string> targetEquipment,
-            HealthEffects enemyEffects,
-            List<string> zoneIds,
-            bool isFriendly,
-            bool isAI)
+            float distance)
         {
             if (!Settings.Instance.EnableSendData.Value)
                 return true;
             
             IObserverToPlayerBridge player = damage.Player;
-            if ((Player)player?.iPlayer != PlayerHelper.Instance.Player)
+            if (player?.iPlayer?.TryCast<Player>() != PlayerHelper.Instance.Player)
             {
                 return true;
             }

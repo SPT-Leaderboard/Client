@@ -1,6 +1,6 @@
-﻿using System.Reflection;
+using System.Reflection;
 using EFT.InventoryLogic;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using SPTLeaderboard.Configuration;
 using SPTLeaderboard.Enums;
 using SPTLeaderboard.Utils;

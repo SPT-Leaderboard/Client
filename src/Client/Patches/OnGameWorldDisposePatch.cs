@@ -1,6 +1,6 @@
-﻿using System.Reflection;
+using System.Reflection;
 using EFT;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using SPTLeaderboard.Utils;
 using UnityEngine;
 

@@ -1,8 +1,8 @@
-﻿using System.Reflection;
+using System.Reflection;
 using EFT.HealthSystem;
 using EFT.InventoryLogic;
 using EFT.UI;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using SPTLeaderboard.Configuration;
 using SPTLeaderboard.Enums;
 using SPTLeaderboard.Utils;

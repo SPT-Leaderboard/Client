@@ -1,5 +1,5 @@
-﻿using System;
-using BepInEx.Bootstrap;
+using System;
+using BepInEx.Unity.IL2CPP;
 
 namespace SPTLeaderboard.Integrations
 {
@@ -9,7 +9,7 @@ namespace SPTLeaderboard.Integrations
         public static TimeSpan totalPausedTime;
         public static bool Loaded()
         {
-            bool present = Chainloader.PluginInfos.TryGetValue("com.netVnum.pause", out _);
+            bool present = IL2CPPChainloader.Instance.Plugins.TryGetValue("com.netVnum.pause", out _);
             return present;
         }
     

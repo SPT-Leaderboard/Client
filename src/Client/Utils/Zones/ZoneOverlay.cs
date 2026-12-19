@@ -7,10 +7,11 @@ namespace SPTLeaderboard.Utils.Zones
 {
     public class ZoneOverlay : MonoBehaviour
     {
+        public ZoneOverlay(System.IntPtr pointer) : base(pointer) { }
+
         public ZoneData zoneData;
         private Camera mainCamera;
         private GUIStyle guiStyle;
-        private float _screenScale = 1.0f;
 
         private GUIContent _content = new();
         private Rect _rect;
@@ -34,19 +35,6 @@ namespace SPTLeaderboard.Utils.Zones
             isVisible = true;
 
             SetOverlayContent();
-
-            try
-            {
-                if (EFT.CameraControl.CameraManager.Instance?.SSAA?.isActiveAndEnabled == true)
-                {
-                    _screenScale = EFT.CameraControl.CameraManager.Instance.SSAA.GetOutputWidth() / (float)EFT.CameraControl.CameraManager.Instance.SSAA.GetInputWidth();
-                }
-            }
-            catch (System.Exception ex)
-            {
-                Logger.LogDebugInfo($"[ZoneOverlay] Error getting screen scale: {ex.Message}");
-                _screenScale = 1.0f;
-            }
 
             Logger.LogDebugInfo($"[ZoneOverlay] The overlay for the zone has been initialized: {zone.Name} (Level: {zoneLevel})");
         }
@@ -86,8 +74,8 @@ namespace SPTLeaderboard.Utils.Zones
         private void SetRectSize(Vector3 screenPos)
         {
             var guiSize = guiStyle.CalcSize(_content);
-            _rect.x = (screenPos.x * _screenScale) - (guiSize.x / 2);
-            _rect.y = Screen.height - ((screenPos.y * _screenScale) + guiSize.y);
+            _rect.x = screenPos.x - (guiSize.x / 2);
+            _rect.y = Screen.height - (screenPos.y + guiSize.y);
             _rect.size = guiSize;
         }
 	

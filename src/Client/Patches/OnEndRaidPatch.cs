@@ -1,7 +1,6 @@
-﻿using System.Collections.Generic;
 using System.Reflection;
 using EFT;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using SPTLeaderboard.Configuration;
 using SPTLeaderboard.Enums;
 using SPTLeaderboard.Services;
@@ -17,7 +16,7 @@ namespace SPTLeaderboard.Patches
                 BindingFlags.Instance | BindingFlags.Public);
 
         [PatchPrefix]
-        static bool Prefix(LocalRaidSettings settings, SessionResult results, JsonType.FlatItem[] lostInsuredItems, Dictionary<string, JsonType.FlatItem[]> transferItems, object __instance)
+        static bool Prefix(SessionResult results)
         {
             if (!Settings.Instance.EnableSendData.Value)
                 return true;
@@ -31,9 +30,7 @@ namespace SPTLeaderboard.Patches
         }
 
         [PatchPostfix]
-        static void Postfix(LocalRaidSettings settings, SessionResult results,
-            JsonType.FlatItem[] lostInsuredItems, Dictionary<string, JsonType.FlatItem[]> transferItems,
-            object __instance)
+        static void Postfix(LocalRaidSettings settings, SessionResult results)
         {
             ProcessProfileService.Create().ProcessAndSendProfile(settings, results);
         }

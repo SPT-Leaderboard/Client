@@ -1,7 +1,7 @@
-﻿using System.Reflection;
+using System.Reflection;
 using EFT;
 using EFT.UI.Matchmaker;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using SPTLeaderboard.Configuration;
 
 namespace SPTLeaderboard.Patches

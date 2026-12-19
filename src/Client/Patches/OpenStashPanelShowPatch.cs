@@ -3,7 +3,7 @@ using EFT;
 using EFT.HealthSystem;
 using EFT.InventoryLogic;
 using EFT.UI;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 
 namespace SPTLeaderboard.Patches
 {

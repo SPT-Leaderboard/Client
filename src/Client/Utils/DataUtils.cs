@@ -9,13 +9,13 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using BepInEx;
-using BepInEx.Bootstrap;
+using BepInEx.Unity.IL2CPP;
 using Comfort.Common;
 using EFT;
 using EFT.InventoryLogic;
 using Newtonsoft.Json;
-using SPT.Common.Http;
-using SPT.Common.Utils;
+using SPTushonka.Common.Http;
+using SPTushonka.Common.Utils;
 using SPTLeaderboard.Data;
 using SPTLeaderboard.Data.Internal;
 using SPTLeaderboard.Enums;
@@ -101,7 +101,7 @@ public static class DataUtils
             if (string.IsNullOrWhiteSpace(json))
                 return listServerMods;
             
-            LauncherModsResponse serverMods = Json.Deserialize<LauncherModsResponse>(json);
+            LauncherModsResponse serverMods = Newtonsoft.Json.JsonConvert.DeserializeObject<LauncherModsResponse>(json);
 
             if (serverMods?.Response != null)
             {
@@ -123,7 +123,7 @@ public static class DataUtils
     /// <returns></returns>
     private static List<string> GetClientMods()
     {
-        return Chainloader.PluginInfos.Select(pluginInfo => pluginInfo.Value.Metadata.GUID).ToList();
+        return IL2CPPChainloader.Instance.Plugins.Select(pluginInfo => pluginInfo.Value.Metadata.GUID).ToList();
     }
 
     public static List<string> GetUserMods()
@@ -161,10 +161,10 @@ public static class DataUtils
             .ToList();
     }
     
-    public static bool TryGetPlugin(string pluginGUID, out BaseUnityPlugin plugin)
+        public static bool TryGetPlugin(string pluginGUID, out object plugin)
     {
         PluginInfo pluginInfo;
-        bool flag = Chainloader.PluginInfos.TryGetValue(pluginGUID, out pluginInfo);
+        bool flag = IL2CPPChainloader.Instance.Plugins.TryGetValue(pluginGUID, out pluginInfo);
         plugin = (flag ? pluginInfo.Instance : null);
         return flag;
     }
@@ -304,8 +304,8 @@ public static class DataUtils
 
         try
         {
-            var location = tarkovApplication.transitionStatus.Location;
-            var inTransition = tarkovApplication.transitionStatus.InTransition;
+            var location = tarkovApplication.TransitionStatus.Location;
+            var inTransition = tarkovApplication.TransitionStatus.InTransition;
             
             if (!inTransition)
             {

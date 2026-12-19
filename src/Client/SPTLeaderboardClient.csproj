@@ -1,256 +1,37 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-    <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')"/>
+<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-        <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-        <ProjectGuid>{9076ADE2-F4EE-4B5D-B9A6-29A054CF0A7E}</ProjectGuid>
-        <OutputType>Library</OutputType>
-        <AppDesignerFolder>Properties</AppDesignerFolder>
+        <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>SPTLeaderboard</RootNamespace>
         <AssemblyName>SPTLeaderboard.Client</AssemblyName>
-        <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
-        <LangVersion>latest</LangVersion>
-        <FileAlignment>512</FileAlignment>
-        <Deterministic>true</Deterministic>
-        <SignAssembly>false</SignAssembly>
-        <AssemblyOriginatorKeyFile>Dependencies\Keys\sptld.snk</AssemblyOriginatorKeyFile>
+        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+        <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+        <Configurations>Debug;Release;Beta</Configurations>
+        <TarkovDir Condition="'$(TarkovDir)' == ''">D:\Games\build</TarkovDir>
+        <BepInExDir>$(TarkovDir)\BepInEx</BepInExDir>
+        <InteropDir>$(BepInExDir)\interop</InteropDir>
+        <SptPluginsDir>$(BepInExDir)\plugins\sptushonka</SptPluginsDir>
+        <ClientPluginDir>BepInEx\plugins\SPT-Leaderboard</ClientPluginDir>
     </PropertyGroup>
-    <PropertyGroup>
-        <TarkovDir Condition=" '$(TarkovDir)' == '' ">D:\SPT41\</TarkovDir>
-        <TarkovDevDir Condition=" '$(TarkovDevDir)' == '' ">D:\SPTDEV\</TarkovDevDir>
-        <TarkovPluginsSPTDir>$(TarkovDir)BepInEx\plugins\spt\</TarkovPluginsSPTDir>
-        <TarkovPluginsDir>$(TarkovDir)BepInEx\plugins\</TarkovPluginsDir>
-        <TarkovManagedDir>$(TarkovDir)EscapeFromTarkov_Data\Managed\</TarkovManagedDir>
-        <TarkovBepInExCoreDir>$(TarkovDir)BepInEx\core\</TarkovBepInExCoreDir>
-        <ClientPluginDir>BepInEx\plugins\SPT-Leaderboard\</ClientPluginDir>
-    </PropertyGroup>
-    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-        <DebugSymbols>true</DebugSymbols>
-        <DebugType>full</DebugType>
-        <Optimize>false</Optimize>
-        <OutputPath>bin\Debug\</OutputPath>
-        <DefineConstants>DEBUG;TRACE</DefineConstants>
-        <ErrorReport>prompt</ErrorReport>
-        <WarningLevel>4</WarningLevel>
-    </PropertyGroup>
-    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-        <DebugType>pdbonly</DebugType>
+    <PropertyGroup Condition="'$(Configuration)' == 'Beta'">
+        <DefineConstants>$(DefineConstants);BETA</DefineConstants>
         <Optimize>true</Optimize>
-        <OutputPath>bin\Release\</OutputPath>
-        <DefineConstants>TRACE</DefineConstants>
-        <ErrorReport>prompt</ErrorReport>
-        <WarningLevel>4</WarningLevel>
-    </PropertyGroup>
-    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Beta|AnyCPU' ">
-        <OutputPath>bin\Beta\</OutputPath>
-        <DefineConstants>BETA;TRACE</DefineConstants>
-        <Optimize>true</Optimize>
-        <DebugType>pdbonly</DebugType>
-    </PropertyGroup>
-    <PropertyGroup>
-        <RunPostBuildEvent>OnBuildSuccess</RunPostBuildEvent>
     </PropertyGroup>
     <ItemGroup>
-        <Reference Include="0Harmony">
-            <HintPath>$(TarkovBepInExCoreDir)0Harmony.dll</HintPath>
-        </Reference>
-        <Reference Include="CommonExtensions">
-          <HintPath>$(TarkovManagedDir)CommonExtensions.dll</HintPath>
-        </Reference>
-        <Reference Include="spt-common">
-            <HintPath>$(TarkovPluginsSPTDir)spt-common.dll</HintPath>
-        </Reference>
-        <Reference Include="spt-custom">
-          <HintPath>$(TarkovPluginsSPTDir)spt-custom.dll</HintPath>
-        </Reference>
-        <Reference Include="spt-reflection">
-            <HintPath>$(TarkovPluginsSPTDir)spt-reflection.dll</HintPath>
-        </Reference>
-        <Reference Include="Assembly-CSharp">
-            <HintPath>$(TarkovManagedDir)Assembly-CSharp.dll</HintPath>
-        </Reference>
-        <Reference Include="BepInEx">
-            <HintPath>$(TarkovBepInExCoreDir)BepInEx.dll</HintPath>
-        </Reference>
-        <Reference Include="Comfort">
-            <HintPath>$(TarkovManagedDir)Comfort.dll</HintPath>
-        </Reference>
-        <Reference Include="Comfort.Unity, Version=1.0.0.4, Culture=neutral, processorArchitecture=MSIL">
-            <SpecificVersion>False</SpecificVersion>
-            <HintPath>$(TarkovManagedDir)Comfort.Unity.dll</HintPath>
-        </Reference>
-        <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-            <SpecificVersion>False</SpecificVersion>
-            <HintPath>$(TarkovManagedDir)Newtonsoft.Json.dll</HintPath>
-        </Reference>
-        <Reference Include="Sirenix.Serialization, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-            <SpecificVersion>False</SpecificVersion>
-            <HintPath>$(TarkovManagedDir)Sirenix.Serialization.dll</HintPath>
-        </Reference>
-        <Reference Include="System"/>
-        <Reference Include="System.Core"/>
-        <Reference Include="System.Xml.Linq"/>
-        <Reference Include="System.Data.DataSetExtensions"/>
-        <Reference Include="Microsoft.CSharp"/>
-        <Reference Include="System.Data"/>
-        <Reference Include="System.Net.Http"/>
-        <Reference Include="System.Xml"/>
-        <Reference Include="Unity.Postprocessing.Runtime">
-          <HintPath>$(TarkovManagedDir)Unity.Postprocessing.Runtime.dll</HintPath>
-        </Reference>
-        <Reference Include="Unity.TextMeshPro, Version=0.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-            <SpecificVersion>False</SpecificVersion>
-            <HintPath>$(TarkovManagedDir)Unity.TextMeshPro.dll</HintPath>
-        </Reference>
-        <Reference Include="UnityEngine">
-            <HintPath>$(TarkovManagedDir)UnityEngine.dll</HintPath>
-        </Reference>
-        <Reference Include="UnityEngine.CoreModule">
-            <HintPath>$(TarkovManagedDir)UnityEngine.CoreModule.dll</HintPath>
-        </Reference>
-        <Reference Include="UnityEngine.ImageConversionModule">
-          <HintPath>$(TarkovManagedDir)UnityEngine.ImageConversionModule.dll</HintPath>
-        </Reference>
-        <Reference Include="UnityEngine.IMGUIModule, Version=0.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-            <SpecificVersion>False</SpecificVersion>
-            <HintPath>$(TarkovManagedDir)UnityEngine.IMGUIModule.dll</HintPath>
-        </Reference>
-        <Reference Include="UnityEngine.InputLegacyModule">
-            <HintPath>$(TarkovManagedDir)UnityEngine.InputLegacyModule.dll</HintPath>
-        </Reference>
-        <Reference Include="UnityEngine.TextRenderingModule">
-          <HintPath>$(TarkovManagedDir)UnityEngine.TextRenderingModule.dll</HintPath>
-        </Reference>
-        <Reference Include="UnityEngine.UI, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
-            <SpecificVersion>False</SpecificVersion>
-            <HintPath>$(TarkovManagedDir)UnityEngine.UI.dll</HintPath>
-        </Reference>
-        <Reference Include="UnityEngine.UIModule">
-          <HintPath>$(TarkovManagedDir)UnityEngine.UIModule.dll</HintPath>
-        </Reference>
-        <Reference Include="UnityEngine.UnityWebRequestModule">
-          <HintPath>$(TarkovManagedDir)UnityEngine.UnityWebRequestModule.dll</HintPath>
-        </Reference>
+        <Reference Include="$(InteropDir)\PlayerEnums.dll" Private="false" />
+        <Reference Include="$(InteropDir)\Il2CppSystem.dll;$(InteropDir)\Diz.Binding.dll" Private="false" />
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+        <Reference Include="$(BepInExDir)\core\0Harmony.dll;$(BepInExDir)\core\BepInEx.Core.dll;$(BepInExDir)\core\BepInEx.Unity.IL2CPP.dll;$(BepInExDir)\core\Il2CppInterop.Runtime.dll;$(BepInExDir)\core\SemanticVersioning.dll" Private="false" />
+        <Reference Include="$(SptPluginsDir)\SPTushonka.Common.dll;$(SptPluginsDir)\SPTushonka.Reflection.dll" Private="false" />
+        <Reference Include="$(InteropDir)\Assembly-CSharp.dll;$(InteropDir)\Assembly-CSharp-firstpass.dll;$(InteropDir)\Il2Cppmscorlib.dll;$(InteropDir)\CommonExtensions.dll;$(InteropDir)\Comfort.dll;$(InteropDir)\Comfort.Unity.dll;$(InteropDir)\BitPacking.dll;$(InteropDir)\BSG.GameSettings.dll;$(InteropDir)\Sirenix.Serialization.dll" Private="false" />
+        <Reference Include="$(InteropDir)\Unity.TextMeshPro.dll;$(InteropDir)\UnityEngine.CoreModule.dll;$(InteropDir)\UnityEngine.ImageConversionModule.dll;$(InteropDir)\UnityEngine.IMGUIModule.dll;$(InteropDir)\UnityEngine.InputLegacyModule.dll;$(InteropDir)\UnityEngine.TextRenderingModule.dll;$(InteropDir)\UnityEngine.UI.dll;$(InteropDir)\UnityEngine.UIModule.dll;$(InteropDir)\UnityEngine.UnityWebRequestModule.dll" Private="false" />
+        <EmbeddedResource Include="..\..\BuildScripts\map_zones.json" LogicalName="SPTLeaderboard.BuildScripts.map_zones.json" />
     </ItemGroup>
-    <ItemGroup>
-        <Compile Include="Configuration\ConfigurationAttributes.cs" />
-        <Compile Include="Configuration\Settings.cs" />
-        <Compile Include="Data\Base\AdditiveProfileData.cs" />
-        <Compile Include="Data\Base\BaseData.cs" />
-        <Compile Include="Data\HideoutData.cs" />
-        <Compile Include="Data\HitsDistanceData.cs" />
-        <Compile Include="Data\Internal\CustomizedObject.cs" />
-        <Compile Include="Data\Internal\ProfileData.cs" />
-        <Compile Include="Data\Internal\ServerProfileInfo.cs" />
-        <Compile Include="Data\ItemData.cs" />
-        <Compile Include="Data\ItemDataWithLocale.cs" />
-        <Compile Include="Data\PreRaidData.cs" />
-        <Compile Include="Data\EquipmentData.cs" />
-        <Compile Include="Data\ConfigData.cs" />
-        <Compile Include="Data\GlobalData.cs" />
-        <Compile Include="Data\HitsData.cs" />
-        <Compile Include="Data\ImageData.cs" />
-        <Compile Include="Data\LocalizationData.cs" />
-        <Compile Include="Data\PlayerHeartbeatData.cs" />
-        <Compile Include="Data\QuestInfoData.cs" />
-        <Compile Include="Data\RaidSettingsData.cs" />
-        <Compile Include="Data\Response\ErrorBannedModsData.cs" />
-        <Compile Include="Data\Response\ResponseRaidData.cs" />
-        <Compile Include="Data\Response\ErrorRequestData.cs" />
-        <Compile Include="Data\WeaponInfo.cs" />
-        <Compile Include="Data\ZoneData.cs" />
-        <Compile Include="Data\ZoneTrackerData.cs" />
-        <Compile Include="Enums\ActionState.cs" />
-        <Compile Include="Enums\PlayerState.cs" />
-        <Compile Include="Integrations\PauseModInterop.cs" />
-        <Compile Include="Integrations\StatTrackInterop.cs" />
-        <Compile Include="Integrations\FikaInterop.cs" />
-        <Compile Include="LeaderboardPlugin.cs" />
-        <Compile Include="Patches\ClickESideScreenPatch.cs" />
-        <Compile Include="Patches\ConsoleScreenPatch.cs" />
-        <Compile Include="Patches\OnShotWeaponPatch.cs" />
-        <Compile Include="Patches\RagfairScreenPatch.cs" />
-        <Compile Include="Patches\TraderScreensGroupPatch.cs" />
-        <Compile Include="Patches\WeaponModdingScreenPatch.cs" />
-        <Compile Include="Patches\OpenStashPanelShowPatch.cs" />
-        <Compile Include="Services\EncryptionService.cs" />
-        <Compile Include="Services\LocalizationService.cs" />
-        <Compile Include="Services\NetworkApiRequest.cs" />
-        <Compile Include="Services\ProcessProfileService.cs" />
-        <Compile Include="Patches\HideoutAwakePatch.cs" />
-        <Compile Include="Patches\KeyDoorUnlockChancePatch.cs" />
-        <Compile Include="Patches\OnApplyDamageInfoPatch.cs" />
-        <Compile Include="Patches\OnCoopApplyShotFourPatch.cs" />
-        <Compile Include="Patches\OnEndRaidPatch.cs" />
-        <Compile Include="Patches\OnEnemyDamagePatch.cs" />
-        <Compile Include="Patches\OnEnemyKillPatch.cs" />
-        <Compile Include="Patches\OnGameWorldDisposePatch.cs" />
-        <Compile Include="Patches\OnGameWorldStartPatch.cs" />
-        <Compile Include="Patches\OnInitPlayerPatch.cs" />
-        <Compile Include="Patches\OnPlayerAddedItem.cs" />
-        <Compile Include="Patches\OnPlayerRemovedItem.cs" />
-        <Compile Include="Patches\OnStartRaidPatch.cs" />
-        <Compile Include="Patches\OpenInventoryScreenPatch.cs" />
-        <Compile Include="Patches\OpenLoadingRaidScreenPatch.cs" />
-        <Compile Include="Patches\OpenMainMenuScreenPatch.cs" />
-        <Compile Include="Patches\OpenAcceptMatchScreenPatch.cs" />
-        <Compile Include="Patches\PlayerOnDeadPatch.cs" />
-        <Compile Include="Patches\RaidSettingsHookPatch.cs" />
-        <Compile Include="Properties\AssemblyInfo.cs" />
-        <Compile Include="Services\ZoneTrackerService.cs" />
-        <Compile Include="Utils\ConfigUpdater.cs" />
-        <Compile Include="Utils\DataUtils.cs" />
-        <Compile Include="Utils\HeartbeatSender.cs" />
-        <Compile Include="Utils\HitsTracker.cs" />
-        <Compile Include="Utils\OverlayDebug.cs" />
-        <Compile Include="Utils\PlayerHelper.cs" />
-        <Compile Include="Utils\ServerErrorHandler.cs" />
-        <Compile Include="Utils\IconSaver.cs" />
-        <Compile Include="Utils\TrackingLoot.cs" />
-        <Compile Include="Utils\Logger.cs" />
-        <Compile Include="Utils\Zones\ZoneRepository.cs" />
-        <Compile Include="Utils\Zones\ZoneCursorUtils.cs" />
-        <Compile Include="Utils\Zones\ZoneDebugRenderer.cs" />
-        <Compile Include="Utils\Zones\PlayerRotateBlocker.cs" />
-        <Compile Include="Utils\Zones\ZoneVector3Converter.cs" />
-        <Compile Include="Utils\Zones\ZoneOverlay.cs" />
-        <Compile Include="Utils\Zones\ZoneInterface.cs" />
-    </ItemGroup>
-    <ItemGroup>
-      <None Include="Dependencies\Keys\sptld.snk" />
-    </ItemGroup>
-    <ItemGroup>
-      <EmbeddedResource Include="..\..\BuildScripts\map_zones.json">
-        <LogicalName>SPTLeaderboard.BuildScripts.map_zones.json</LogicalName>
-      </EmbeddedResource>
-    </ItemGroup>
-    <ItemGroup>
-      <Folder Include="Models\" />
-    </ItemGroup>
-    <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets"/>
-    <PropertyGroup>
-        <PostBuildEvent>
-        </PostBuildEvent>
-    </PropertyGroup>
-    <Target Name="CopyDll" AfterTargets="PostBuildEvent">
+    <Target Name="StagePlugin" AfterTargets="Build">
         <ItemGroup>
-            <OutputDLL Include="$(ProjectDir)$(OutDir)$(TargetName).dll" />
+            <PluginFile Include="$(TargetPath)" />
+            <PluginFile Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.NuGetPackageId)' == 'Newtonsoft.Json'" />
         </ItemGroup>
-        <!-- Copies the output to tarkov game folder -->
-        <Copy Condition="Exists('$(TarkovDir)')" SourceFiles="@(OutputDLL)" DestinationFolder="$(TarkovDir)$(ClientPluginDir)%(RecursiveDir)" Retries="3" RetryDelayMilliseconds="1000" ContinueOnError="WarnAndContinue" />
-        <Copy Condition="Exists('$(TarkovDevDir)')" SourceFiles="@(OutputDLL)" DestinationFolder="$(TarkovDevDir)$(ClientPluginDir)%(RecursiveDir)" Retries="3" RetryDelayMilliseconds="1000" ContinueOnError="WarnAndContinue" />
-        <!-- Delete previous build folder -->
-        <RemoveDir Directories="$(SolutionDir)BuildScripts\Build" />
-        <!-- Copy dll to build folder -->
-        <Copy SourceFiles="@(OutputDLL)" DestinationFolder="$(SolutionDir)BuildScripts\Build\$(ClientPluginDir)%(RecursiveDir)" />
+        <Copy SourceFiles="@(PluginFile)" DestinationFolder="$(MSBuildProjectDirectory)\..\..\BuildScripts\Build\$(ClientPluginDir)" />
+        <Copy Condition="'$(InstallToGame)' == 'true'" SourceFiles="@(PluginFile)" DestinationFolder="$(TarkovDir)\$(ClientPluginDir)" />
     </Target>
-    <Target Name="RunPackModScript" AfterTargets="CopyDll">
-        <ItemGroup>
-            <OutputDLL Include="$(ProjectDir)$(OutDir)$(TargetName).dll" />
-            <OutputDir Include="$(ProjectDir)" />
-        </ItemGroup>
-        <Exec Command="powershell -ExecutionPolicy Bypass -File &quot;$(SolutionDir)BuildScripts\Pack-FullMod.ps1&quot; -Configuration $(Configuration)" />
-    </Target>
-
 </Project>

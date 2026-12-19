@@ -1,7 +1,7 @@
 using System;
 using System.Reflection;
 using BepInEx;
-using BepInEx.Bootstrap;
+using BepInEx.Unity.IL2CPP;
 using SPTLeaderboard.Data;
 
 namespace SPTLeaderboard.Integrations
@@ -17,12 +17,12 @@ namespace SPTLeaderboard.Integrations
         public static bool IsCheckedFikaCore { get; private set; }
         public static bool IsCheckedFikaHeadless { get; private set; }
 
-        public static BaseUnityPlugin FikaCore { get; private set; }
-        public static BaseUnityPlugin FikaHeadless { get; private set; }
+        public static object FikaCore { get; private set; }
+        public static object FikaHeadless { get; private set; }
 
         public static void CheckFikaCore(Action<bool> callback)
         {
-            bool found = Chainloader.PluginInfos.TryGetValue(FikaCoreGuid, out var info);
+            bool found = IL2CPPChainloader.Instance.Plugins.TryGetValue(FikaCoreGuid, out var info);
             FikaCore = found ? info.Instance : null;
             IsCheckedFikaCore = true;
             callback.Invoke(FikaCore != null);
@@ -30,7 +30,7 @@ namespace SPTLeaderboard.Integrations
 
         public static void CheckFikaHeadless(Action<bool> callback)
         {
-            bool found = Chainloader.PluginInfos.TryGetValue(FikaHeadlessGuid, out var info);
+            bool found = IL2CPPChainloader.Instance.Plugins.TryGetValue(FikaHeadlessGuid, out var info);
             FikaHeadless = found ? info.Instance : null;
             IsCheckedFikaHeadless = true;
             callback.Invoke(FikaHeadless != null);
@@ -41,7 +41,7 @@ namespace SPTLeaderboard.Integrations
             settings = null;
 
             var plugin = FikaCore;
-            if (plugin == null && Chainloader.PluginInfos.TryGetValue(FikaCoreGuid, out var info))
+            if (plugin == null && IL2CPPChainloader.Instance.Plugins.TryGetValue(FikaCoreGuid, out var info))
                 plugin = info.Instance;
 
             if (plugin == null)
@@ -85,7 +85,7 @@ namespace SPTLeaderboard.Integrations
             instantLoad = false;
 
             var plugin = FikaCore;
-            if (plugin == null && Chainloader.PluginInfos.TryGetValue(FikaCoreGuid, out var info))
+            if (plugin == null && IL2CPPChainloader.Instance.Plugins.TryGetValue(FikaCoreGuid, out var info))
                 plugin = info.Instance;
 
             if (plugin == null)
@@ -117,7 +117,7 @@ namespace SPTLeaderboard.Integrations
             FastLoad = false;
 
             var plugin = FikaCore;
-            if (plugin == null && Chainloader.PluginInfos.TryGetValue(FikaCoreGuid, out var info))
+            if (plugin == null && IL2CPPChainloader.Instance.Plugins.TryGetValue(FikaCoreGuid, out var info))
                 plugin = info.Instance;
 
             if (plugin == null)
@@ -149,7 +149,7 @@ namespace SPTLeaderboard.Integrations
             hasOtherHumanPlayers = false;
 
             var plugin = FikaCore;
-            if (plugin == null && Chainloader.PluginInfos.TryGetValue(FikaCoreGuid, out var info))
+            if (plugin == null && IL2CPPChainloader.Instance.Plugins.TryGetValue(FikaCoreGuid, out var info))
                 plugin = info.Instance;
 
             if (plugin == null)

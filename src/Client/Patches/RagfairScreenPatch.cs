@@ -1,9 +1,10 @@
-﻿using System.Reflection;
+using System.Reflection;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using EFT;
 using EFT.HealthSystem;
 using EFT.InventoryLogic;
 using EFT.UI.Ragfair;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using SPTLeaderboard.Configuration;
 using SPTLeaderboard.Enums;
 using SPTLeaderboard.Utils;
@@ -22,7 +23,7 @@ namespace SPTLeaderboard.Patches
                 {
                     typeof(Profile),
                     typeof(InventoryController),
-                    typeof(CompoundItem[]),
+                    typeof(Il2CppReferenceArray<CompoundItem>),
                     typeof(IHealthController),
                     typeof(IEftSession),
                     typeof(RagfairSearch)

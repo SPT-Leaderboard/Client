@@ -18,6 +18,8 @@ namespace SPTLeaderboard.Services
     /// </summary>
     public class NetworkApiRequest : MonoBehaviour
     {
+        public NetworkApiRequest(IntPtr pointer) : base(pointer) { }
+
         private string _url;
         private string _jsonBody;
         private string _httpMethod = UnityWebRequest.kHttpVerbPOST;

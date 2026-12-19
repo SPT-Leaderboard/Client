@@ -1,9 +1,9 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using Comfort.Common;
 using EFT;
 using EFT.InventoryLogic;
-using SPT.Reflection.Utils;
+using SPTushonka.Reflection.Utils;
 using SPTLeaderboard.Data;
 using SPTLeaderboard.Enums;
 using SPTLeaderboard.Services;
@@ -106,7 +106,7 @@ public class PlayerHelper
     public static List<ItemData> GetEquipmentItems(ESideType sideType){
         var session = GetSession();
         var pmcData = session?.GetProfileBySide(sideType);
-        var listEquipment = pmcData.Inventory.GetItemsInSlots(SlotsToSearch);
+        var listEquipment = SlotsToSearch.Select(slot => pmcData.Inventory.Equipment.GetSlot(slot)?.ContainedItem);
 
         return listEquipment.Where(i => i is not null).Where(i => !i.Parent.IsSpecialSlotAddress()).Select(item => new ItemData(item.Id, item.TemplateId.ToString(), item.StackObjectsCount, item.BackgroundColor.ToString())).ToList();
     }
@@ -119,7 +119,7 @@ public class PlayerHelper
         
         foreach (var slotSearch in AllSlotsToSearch)
         {
-            var listEquipment = pmcData.Inventory.GetItemsInSlots(new[] { slotSearch });
+            var listEquipment = new[] { pmcData.Inventory.Equipment.GetSlot(slotSearch)?.ContainedItem };
             
             List<ItemDataWithLocale> filtered = new();
             foreach (var equipment in listEquipment)
@@ -174,7 +174,7 @@ public class PlayerHelper
         if (item == null)
             return 0;
 
-        var capacity = item.Grids.Sum(CompoundItem.CG_Class2341.CG_Class2341.method_10);
+        var capacity = item.Grids.Sum(grid => grid.GridWidth * grid.GridHeight);
 #if DEBUG || BETA
         Logger.LogWarning($"Size {slot.ToString()} {capacity}");
 #endif
@@ -193,7 +193,7 @@ public class PlayerHelper
         if (item == null)
             return 0;
 
-        var capacity = item.Grids.Sum(CompoundItem.CG_Class2341.CG_Class2341.method_10);
+        var capacity = item.Grids.Sum(grid => grid.GridWidth * grid.GridHeight);
 #if DEBUG || BETA
         Logger.LogWarning($"Size Stash {capacity}");
 #endif

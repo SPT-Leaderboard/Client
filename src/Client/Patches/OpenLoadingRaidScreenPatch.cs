@@ -1,7 +1,7 @@
-﻿using System.Reflection;
+using System.Reflection;
 using EFT;
 using EFT.UI.Matchmaker;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using SPTLeaderboard.Configuration;
 using SPTLeaderboard.Integrations;
 
@@ -15,9 +15,7 @@ namespace SPTLeaderboard.Patches
                 BindingFlags.Instance | BindingFlags.Public,
                 null,
                 [
-                    typeof(IEftSession),
-                    typeof(RaidSettings),
-                    typeof(MatchmakerPlayersController)
+                    typeof(MatchmakerTimeHasCome.TimeHasComeScreenController)
                 ],
                 null
             );

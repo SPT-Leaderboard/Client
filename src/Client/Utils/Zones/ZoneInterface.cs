@@ -10,6 +10,8 @@ namespace SPTLeaderboard.Utils.Zones
 {
     public class ZoneInterface : MonoBehaviour
     {
+        public ZoneInterface(IntPtr pointer) : base(pointer) { }
+
         private Rect windowRect = new(100, 100, 600, 700);
 
         private Dictionary<string, List<ZoneData>> allZones = new();
@@ -126,7 +128,7 @@ namespace SPTLeaderboard.Utils.Zones
 
             ZoneCursorUtils.ApplyState(0, true);
 
-            windowRect = GUILayout.Window(0, windowRect, DrawWindow, "Editor zones");
+            windowRect = GUILayout.Window(0, windowRect, (GUI.WindowFunction)(Action<int>)DrawWindow, "Editor zones");
         }
 
         void DrawWindow(int windowID)

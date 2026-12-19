@@ -15,6 +15,8 @@ namespace SPTLeaderboard.Services
 {
     public class ZoneTrackerService : MonoBehaviour
     {
+        public ZoneTrackerService(IntPtr pointer) : base(pointer) { }
+
         public ZoneData CurrentZone { get; private set; }
         public ZoneData CurrentSubZone { get; private set; }
 

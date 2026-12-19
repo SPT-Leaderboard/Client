@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,7 +9,7 @@ using EFT.InventoryLogic;
 using EFT.PlayerIcons;
 using EFT.UI;
 using PlayerIcons;
-using SPT.Reflection.Utils;
+using SPTushonka.Reflection.Utils;
 using SPTLeaderboard.Data;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,6 +18,8 @@ namespace SPTLeaderboard.Utils
 {
     public class IconSaver : MonoBehaviour
     {
+        public IconSaver(IntPtr pointer) : base(pointer) { }
+
         private bool _isShowed;
         private ItemIcon _presetIcon;
         private PlayerModelView _targetPlayerModelView;

@@ -1,8 +1,8 @@
-﻿using System.Linq;
+using System.Linq;
 using System.Reflection;
 using EFT;
 using EFT.UI.Matchmaker;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using SPTLeaderboard.Configuration;
 using SPTLeaderboard.Data;
 using SPTLeaderboard.Integrations;

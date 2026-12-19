@@ -1,7 +1,7 @@
-﻿using System.Reflection;
-using System.Threading.Tasks;
+using System.Reflection;
+using Il2CppSystem.Threading.Tasks;
 using EFT;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using SPTLeaderboard.Utils;
 
 namespace SPTLeaderboard.Patches
@@ -14,12 +14,30 @@ namespace SPTLeaderboard.Patches
                 BindingFlags.Instance | BindingFlags.Public);
 
         [PatchPostfix]
-        static async void PostFix(Player __instance, Task __result)
+        static void PostFix(Player __instance, Task __result)
         {
-            await __result;
-            if (__instance.IsYourPlayer)
+            var plugin = LeaderboardPlugin.Instance;
+            if (__result.IsCompleted)
             {
-                PlayerHelper.Instance.Player = __instance;
+                SetLocalPlayer();
+                return;
+            }
+
+            plugin.FixedTick += CheckInitialization;
+
+            void CheckInitialization()
+            {
+                if (!__result.IsCompleted)
+                    return;
+
+                plugin.FixedTick -= CheckInitialization;
+                SetLocalPlayer();
+            }
+
+            void SetLocalPlayer()
+            {
+                if (__result.Status == TaskStatus.RanToCompletion && __instance && __instance.IsYourPlayer)
+                    PlayerHelper.Instance.Player = __instance;
             }
         }
     }

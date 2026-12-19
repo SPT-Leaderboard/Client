@@ -88,7 +88,9 @@ namespace SPTLeaderboard.Services
         {
             try
             {
-                return JsonConvert.DeserializeObject<ProfileData>(resultRaid.profile.JObject.ToString());
+                // Resolve the game's JSON token without referencing its namesake managed serializer.
+                var token = typeof(UnparsedData).GetProperty("JToken").GetValue(resultRaid.profile);
+                return JsonConvert.DeserializeObject<ProfileData>(token?.ToString());
             }
             catch (Exception e)
             {
@@ -462,7 +464,7 @@ namespace SPTLeaderboard.Services
 
 
             Logger.LogDebugWarning("processedStatTrackData != null: Data -> " +
-                                   JsonConvert.SerializeObject(processedStatTrackData).ToJson());
+                                   JsonConvert.SerializeObject(processedStatTrackData));
 
 
             Logger.LogInfo($"[StatTrack] Successfully processed data for profile {profileId}, weapons count: {processedStatTrackData[profileId].Count}");
@@ -599,7 +601,7 @@ namespace SPTLeaderboard.Services
                 ModWeaponStats = processedStatTrackData,
                 PlayedAs = "PMC",
                 PmcSide = pmcData.Side.ToString(),
-                Prestige = pmcData.Info.PrestigeLevel,
+                Prestige = pmcData.Info.SelectedPrestigeLevel,
                 HasKappa = hasKappa,
                 ScavLevel = scavData.Info.Level,
                 RaidDamage = totalDamage,
@@ -652,7 +654,7 @@ namespace SPTLeaderboard.Services
                 ModWeaponStats = processedStatTrackData,
                 PlayedAs = "SCAV",
                 PmcSide = pmcData.Side.ToString(),
-                Prestige = pmcData.Info.PrestigeLevel,
+                Prestige = pmcData.Info.SelectedPrestigeLevel,
                 ScavLevel = scavData.Info.Level,
                 RaidDamage = totalDamage,
                 DamageTaken = damageTaken,

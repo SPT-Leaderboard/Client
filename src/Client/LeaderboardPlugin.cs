@@ -3,7 +3,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using BepInEx;
 using BepInEx.Logging;
+using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
+using Il2CppInterop.Runtime.Injection;
 using Newtonsoft.Json;
 using SPTLeaderboard.Configuration;
 using SPTLeaderboard.Data;
@@ -19,7 +21,7 @@ using UnityEngine;
 namespace SPTLeaderboard
 {
     [BepInPlugin("harmonyzt.SPTLeaderboard", "SPTLeaderboard.Client", "5.1.2")]
-    public class LeaderboardPlugin : BaseUnityPlugin
+    public class LeaderboardPlugin : BasePlugin
     {
         public static LeaderboardPlugin Instance { get; private set; }
         
@@ -54,26 +56,21 @@ namespace SPTLeaderboard
         public RaidSettingsData SavedRaidSettingsData = new();
         private Harmony pauseModIntegration;
 
-        private void Awake()
+        public override void Load()
         {
-            logger = Logger;
+            logger = Log;
             Utils.Logger.LogInfo("Loading...");
             
             #region Checking Headless
             
-            bool isFikaHeadless;
             if (!FikaInterop.IsCheckedFikaHeadless)
             {
-                FikaInterop.CheckFikaHeadless(found => { isFikaHeadless = found; });
+                FikaInterop.CheckFikaHeadless(_ => { });
             }
-            else
+            if (FikaInterop.FikaHeadless != null)
             {
-                isFikaHeadless = FikaInterop.FikaHeadless != null;
-                if (isFikaHeadless)
-                {
-                    Utils.Logger.LogWarning("FIKA HEADLESS is found. SPTLeaderboard initialization disabled");
-                    return;
-                }
+                Utils.Logger.LogWarning("FIKA HEADLESS is found. SPTLeaderboard initialization disabled");
+                return;
             }
             
             #endregion
@@ -84,6 +81,10 @@ namespace SPTLeaderboard
 #endif
             EncryptionService.Create();
             LocalizationService.Create();
+            Instance = this;
+            ClassInjector.RegisterTypeInIl2Cpp<LeaderboardLoop>();
+            ClassInjector.RegisterTypeInIl2Cpp<IconSaver>();
+            ClassInjector.RegisterTypeInIl2Cpp<NetworkApiRequest>();
             
             new OpenMainMenuScreenPatch().Enable();
             new OpenInventoryScreenPatch().Enable();
@@ -168,15 +169,19 @@ namespace SPTLeaderboard
             }
             
 #if DEBUG || BETA
+            ClassInjector.RegisterTypeInIl2Cpp<ZoneTrackerService>();
+            ClassInjector.RegisterTypeInIl2Cpp<ZoneInterface>();
+            ClassInjector.RegisterTypeInIl2Cpp<ZoneDebugRenderer>();
+            ClassInjector.RegisterTypeInIl2Cpp<ZoneOverlay>();
             new OnGameWorldStartPatch().Enable();
             new OnGameWorldDisposePatch().Enable();
 #endif
             
-            Instance = this;
+            AddComponent<LeaderboardLoop>();
             Utils.Logger.LogInfo("Successful loaded!");
         }
 
-        private void Update()
+        internal void Update()
         {
             HandleKeybind();
 #if DEBUG || BETA
@@ -202,7 +207,7 @@ namespace SPTLeaderboard
             }
         }
 
-        private void FixedUpdate()
+        internal void FixedUpdate()
         {
             FixedTick?.Invoke();
         }
@@ -217,7 +222,7 @@ namespace SPTLeaderboard
         {
             if (!_iconSaver)
             {
-                _iconSaver = gameObject.AddComponent<IconSaver>();
+                _iconSaver = AddComponent<IconSaver>();
             }
 
             if (!_iconSaver.clonePlayerModelViewObj)
@@ -236,7 +241,7 @@ namespace SPTLeaderboard
         {
             if (!_iconSaver)
             {
-                _iconSaver = gameObject.AddComponent<IconSaver>();
+                _iconSaver = AddComponent<IconSaver>();
             }
 
             _iconSaver.CachePlayerModelView();
@@ -251,7 +256,7 @@ namespace SPTLeaderboard
             
             if (!_iconSaver)
             {
-                _iconSaver = gameObject.AddComponent<IconSaver>();
+                _iconSaver = AddComponent<IconSaver>();
             }
             
             _iconSaver.CreateIcon();
@@ -540,5 +545,13 @@ namespace SPTLeaderboard
 #if DEBUG || BETA
         public ZoneInterface ZoneInterface { get; set; }
 #endif
+    }
+
+    public class LeaderboardLoop : MonoBehaviour
+    {
+        public LeaderboardLoop(IntPtr pointer) : base(pointer) { }
+
+        private void Update() => LeaderboardPlugin.Instance.Update();
+        private void FixedUpdate() => LeaderboardPlugin.Instance.FixedUpdate();
     }
 }

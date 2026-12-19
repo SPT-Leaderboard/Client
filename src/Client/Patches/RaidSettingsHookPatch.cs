@@ -1,16 +1,14 @@
-﻿using System.Reflection;
+using System.Reflection;
 using EFT;
 using EFT.UI.Matchmaker;
 using HarmonyLib;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using SPTLeaderboard.Data;
 
 namespace SPTLeaderboard.Patches
 {
     internal class RaidSettingsHookPatch : ModulePatch
     {
-        private static FieldInfo _raidSettingsField;
-
         protected override MethodBase GetTargetMethod()
         {
             return AccessTools.Method(typeof(RaidSettingsWindow), nameof(RaidSettingsWindow.UpdateRaidSettings));
@@ -19,9 +17,7 @@ namespace SPTLeaderboard.Patches
         [PatchPostfix]
         public static void PatchPostfix(RaidSettingsWindow __instance)
         {
-            _raidSettingsField ??= AccessTools.Field(typeof(RaidSettingsWindow), "_raidSettings");
-            
-            var raidSettings = (RaidSettings)_raidSettingsField.GetValue(__instance);
+            var raidSettings = __instance._raidSettings;
 
             LeaderboardPlugin.Instance.SavedRaidSettingsData = new RaidSettingsData
             {

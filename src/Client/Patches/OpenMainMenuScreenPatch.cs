@@ -1,7 +1,7 @@
-﻿using System.Reflection;
+using System.Reflection;
 using EFT;
 using EFT.UI;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using SPTLeaderboard.Configuration;
 using SPTLeaderboard.Enums;
 using SPTLeaderboard.Services;
@@ -18,9 +18,7 @@ namespace SPTLeaderboard.Patches
                 null,
                 new[]
                 {
-                    typeof(Profile), 
-                    typeof(EFT.UI.Matchmaker.MatchmakerPlayersController),
-                    typeof(ESessionMode)
+                    typeof(MenuScreen.MainMenuBaseScreenController)
                 },
                 null
             );
@@ -38,7 +36,7 @@ namespace SPTLeaderboard.Patches
                 bool hasEnLocale = LocalizationManager.Instance.ContainsCulture("en");
                 if (!hasEnLocale)
                 {
-                    _ = LocalizationService.Instance.LoadEnglishLocaleAsync();
+                    LocalizationService.Instance.LoadEnglishLocale();
                 }
                 else
                 {
@@ -48,7 +46,7 @@ namespace SPTLeaderboard.Patches
                     }
                     else
                     {
-                        _ = LocalizationService.Instance.LoadEnglishLocaleAsync();
+                        LocalizationService.Instance.LoadEnglishLocale();
                     }
                 }
             }

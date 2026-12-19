@@ -11,7 +11,7 @@ public sealed class PlayerRotateBlocker(Player player)
     private Vector2 _savedYawLimit;
     private Vector2 _savedPitchLimit;
     private Vector2 _savedPitchTargetLimit;
-    private Action<Player> _savedRotationAction;
+    private Il2CppSystem.Action<Player> _savedRotationAction;
     private Vector2 _savedRotation;
     private Vector2 _savedPreviousRotation;
     private Quaternion _savedMyTransformRotation;

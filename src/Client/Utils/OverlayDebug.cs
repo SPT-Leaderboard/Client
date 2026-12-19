@@ -1,5 +1,6 @@
 ﻿#if DEBUG || BETA
 using System;
+using Il2CppInterop.Runtime;
 using SPTLeaderboard.Configuration;
 using TMPro;
 using UnityEngine;
@@ -22,7 +23,7 @@ public class OverlayDebug: MonoBehaviour
     {
         _instance = this;
         
-        _overlay = new GameObject("[SPTLeaderboard] Overlay", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        _overlay = new GameObject("[SPTLeaderboard] Overlay", Il2CppType.Of<Canvas>(), Il2CppType.Of<CanvasScaler>(), Il2CppType.Of<GraphicRaycaster>());
         var canvas = _overlay.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 100;
@@ -31,7 +32,7 @@ public class OverlayDebug: MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
         
-        var textObj = new GameObject("[SPTLeaderboard] OverlayText", typeof(RectTransform));
+        var textObj = new GameObject("[SPTLeaderboard] OverlayText", Il2CppType.Of<RectTransform>());
         textObj.transform.SetParent(_overlay.transform, false);
 
         _overlayText = textObj.AddComponent<TextMeshProUGUI>();

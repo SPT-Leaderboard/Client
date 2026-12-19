@@ -1,7 +1,8 @@
-﻿using System.Reflection;
+using System.Reflection;
 using EFT.InventoryLogic;
 using EFT.UI.WeaponModding;
-using SPT.Reflection.Patching;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using SPTushonka.Reflection.Patching;
 using SPTLeaderboard.Configuration;
 using SPTLeaderboard.Enums;
 using SPTLeaderboard.Utils;
@@ -20,7 +21,7 @@ namespace SPTLeaderboard.Patches
                 {
                     typeof(Item),
                     typeof(InventoryController),
-                    typeof(CompoundItem[])
+                    typeof(Il2CppReferenceArray<CompoundItem>)
                 },
                 null
             );

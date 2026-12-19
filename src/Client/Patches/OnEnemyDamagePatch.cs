@@ -1,8 +1,6 @@
-using System.Collections.Generic;
 using System.Reflection;
 using EFT;
-using EFT.HealthSystem;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using SPTLeaderboard.Configuration;
 using SPTLeaderboard.Utils;
 
@@ -21,20 +19,12 @@ namespace SPTLeaderboard.Patches
 
         [PatchPostfix]
         static void PostFix(
-            object __instance,
             EFT.Ballistics.DamageInfo damage,
             EBodyPart bodyPart,
-            string playerProfileId,
             EPlayerSide playerSide,
             WildSpawnType role,
-            string groupId,
-            float fullHealth,
             bool isHeavyDamage,
-            float distance,
-            int hour,
-            List<string> targetEquipment,
-            HealthEffects enemyEffects,
-            List<string> zoneIds)
+            float distance)
         {
             if (!Settings.Instance.EnableSendData.Value)
                 return;

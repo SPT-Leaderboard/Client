@@ -9,6 +9,8 @@ namespace SPTLeaderboard.Utils.Zones;
 
 public class ZoneDebugRenderer: MonoBehaviour
 {
+    public ZoneDebugRenderer(System.IntPtr pointer) : base(pointer) { }
+
     private readonly List<Object> _debugViews = new();
     private readonly List<ZoneOverlay> _zoneOverlays = new();
     private readonly Dictionary<string, Color> _zoneColors = new();

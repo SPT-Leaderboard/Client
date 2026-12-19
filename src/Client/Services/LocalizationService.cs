@@ -206,14 +206,13 @@ namespace SPTLeaderboard.Services
         /// <summary>
         /// Request eng lcoalization for non-eng users
         /// </summary>
-        public async Task LoadEnglishLocaleAsync()
+        public void LoadEnglishLocale()
         {
             try
             {
                 Logger.LogInfo("Request to load FULL english locale");
                 var session = PlayerHelper.GetSession();
-                Dictionary<string, string> result = await session.GetLocalization("en");
-                LocalizationManager.Instance.UpdateLocales("en", result);
+                session.LoadLocale("en");
             }
             catch (Exception e)
             {

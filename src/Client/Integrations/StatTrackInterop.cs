@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using BepInEx;
-using BepInEx.Bootstrap;
+using BepInEx.Unity.IL2CPP;
 using Newtonsoft.Json;
-using SPT.Common.Http;
+using SPTushonka.Common.Http;
 using SPTLeaderboard.Data;
 using SPTLeaderboard.Data.Internal;
 using SPTLeaderboard.Services;
@@ -12,7 +12,7 @@ namespace SPTLeaderboard.Integrations;
 
 public static class StatTrackInterop
 {
-    public static readonly Version RequiredVersion = new(2, 0, 0);
+    public static readonly SemanticVersioning.Version RequiredVersion = new("2.0.0");
 
     public static Dictionary<string, Dictionary<string, CustomizedObject>> WeaponInfoOutOfRaid { get; set; } = new();
     
@@ -22,7 +22,7 @@ public static class StatTrackInterop
     {
         if (!StatTrackLoaded.HasValue)
         {
-            bool present = Chainloader.PluginInfos.TryGetValue("com.acidphantasm.stattrack", out PluginInfo pluginInfo);
+            bool present = IL2CPPChainloader.Instance.Plugins.TryGetValue("com.acidphantasm.stattrack", out PluginInfo pluginInfo);
             StatTrackLoaded = present && pluginInfo.Metadata.Version >= RequiredVersion;
         }
 
