@@ -20,7 +20,7 @@ using UnityEngine;
 
 namespace SPTLeaderboard
 {
-    [BepInPlugin("harmonyzt.SPTLeaderboard", "SPTLeaderboard.Client", "5.1.2")]
+    [BepInPlugin("harmonyzt.SPTLeaderboard", "SPTLeaderboard.Client", "5.2.0")]
     public class LeaderboardPlugin : BasePlugin
     {
         public static LeaderboardPlugin Instance { get; private set; }
@@ -28,7 +28,8 @@ namespace SPTLeaderboard
         private Settings _settings;
         private IconSaver _iconSaver;
         
-        private System.Timers.Timer _inRaidHeartbeatTimer;
+        private long? _nextInRaidHeartbeat;
+        private long _inRaidHeartbeatIntervalMs;
         private System.Timers.Timer _preRaidCheckTimer;
         
         public bool cachedPlayerModelPreview;
@@ -183,6 +184,7 @@ namespace SPTLeaderboard
 
         internal void Update()
         {
+            UpdateInRaidHeartbeat();
             HandleKeybind();
 #if DEBUG || BETA
             Tick?.Invoke();
@@ -225,12 +227,6 @@ namespace SPTLeaderboard
                 _iconSaver = AddComponent<IconSaver>();
             }
 
-            if (!_iconSaver.clonePlayerModelViewObj)
-            {
-                _iconSaver.clonePlayerModelViewObj = _iconSaver.CreateClonedPlayerModelView();
-                _iconSaver.HidePlayerModelExtraElements();
-            }
-                
             _iconSaver.CreateFullBodyIcon();
         }
         
@@ -499,17 +495,19 @@ namespace SPTLeaderboard
         {
             StopInRaidHeartbeat();
             HeartbeatSender.Send(PlayerState.IN_RAID);
-        
-            _inRaidHeartbeatTimer = new System.Timers.Timer(_settings.SupportInRaidConnectionTimer.Value * 1000);
-            _inRaidHeartbeatTimer.Elapsed += (_, __) =>
-            {
-                if (PlayerHelper.HasRaidStarted())
-                {
-                    HeartbeatSender.SendInRaid();
-                }
-            };
-            _inRaidHeartbeatTimer.AutoReset = true;
-            _inRaidHeartbeatTimer.Start();
+            _inRaidHeartbeatIntervalMs = Math.Max(1, _settings.SupportInRaidConnectionTimer.Value) * 1000L;
+            _nextInRaidHeartbeat = Environment.TickCount64 + _inRaidHeartbeatIntervalMs;
+        }
+
+        private void UpdateInRaidHeartbeat()
+        {
+            long now = Environment.TickCount64;
+            if (_nextInRaidHeartbeat is not long dueAt || now < dueAt)
+                return;
+
+            _nextInRaidHeartbeat = now + _inRaidHeartbeatIntervalMs;
+            if (PlayerHelper.HasRaidStarted())
+                HeartbeatSender.SendInRaid();
         }
 
         /// <summary>
@@ -517,11 +515,7 @@ namespace SPTLeaderboard
         /// </summary>
         public void StopInRaidHeartbeat()
         {
-            if (_inRaidHeartbeatTimer == null) return;
-            
-            _inRaidHeartbeatTimer.Stop();
-            _inRaidHeartbeatTimer.Dispose();
-            _inRaidHeartbeatTimer = null;
+            _nextInRaidHeartbeat = null;
         }
         
         /// <summary>

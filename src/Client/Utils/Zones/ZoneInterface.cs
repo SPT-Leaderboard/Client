@@ -89,7 +89,7 @@ namespace SPTLeaderboard.Utils.Zones
 #if DEBUG
         private void Update()
         {
-            if (Settings.Instance.ToggleZonesInterfaceKey.Value.IsDown())
+            if (Input.GetKeyDown(Settings.Instance.ToggleZonesInterfaceKey.Value))
             {
                 IsUIOpen = !IsUIOpen;
                 Cursor.lockState = IsUIOpen ? CursorLockMode.None : CursorLockMode.Locked;

@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using Newtonsoft.Json;
 using SPTLeaderboard.Data.Internal;
-using UnityEngine;
 
 namespace SPTLeaderboard.Data.Base
 {
@@ -127,7 +126,7 @@ namespace SPTLeaderboard.Data.Base
         public float AverageShot { get; set; }
         
         [JsonProperty("diedPosition")]
-        public Vector3 DiedPosition { get; set; }
+        public PlayerCoordinates DiedPosition { get; set; }
         
         [JsonProperty("savageKills")]
         public int SavageKills { get; set; }

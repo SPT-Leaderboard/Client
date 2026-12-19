@@ -24,6 +24,7 @@ namespace SPTLeaderboard.Services
             {
                 if (!File.Exists(GlobalData.PathToken))
                 {
+                    Directory.CreateDirectory(Path.GetDirectoryName(GlobalData.PathToken));
                     //Migration block
                     if (File.Exists(GlobalData.PathMigrationToken))
                     {
@@ -52,7 +53,7 @@ namespace SPTLeaderboard.Services
             catch (Exception e)
             {
                 Logger.LogError(
-                    $"Error handling token file: ${e.Message}");
+                    $"Error handling token file: {e.Message}");
                 _token = GenerateToken();
             }
             

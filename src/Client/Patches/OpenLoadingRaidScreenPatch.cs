@@ -28,7 +28,6 @@ namespace SPTLeaderboard.Patches
             
             Utils.Logger.LogDebugWarning("Player opened Loading raid screen");
             PauseModInterop.OnRaidStart();
-            LeaderboardPlugin.Instance.CreateIconFullBodyPlayer();
             return true;
         }
     }

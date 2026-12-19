@@ -105,7 +105,7 @@ namespace SPTLeaderboard.Utils
                     Side = DataUtils.GetRaidPlayerSide(),
                     GameTime = DataUtils.GetRaidGameTime(),
                     Token = EncryptionService.Instance.Token,
-                    CurrentCoordinates = PlayerHelper.Instance.CurrentPosition
+                    CurrentCoordinates = new PlayerCoordinates(PlayerHelper.Instance.CurrentPosition)
                 };
 
                 string jsonBody = JsonConvert.SerializeObject(data);

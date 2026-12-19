@@ -39,11 +39,7 @@ namespace SPTLeaderboard.Services
 
             // Keep on game thread: Profile / ZoneTracker / loot lists are not safe from a worker thread,
             // and JsonConvert on a worker still races if payloads hold live references to those collections.
-            var profileData = DeserializeProfileData(resultRaid);
-            if (profileData == null)
-                return;
-
-            var isScavRaid = DetermineRaidType(session.Profile, profileData);
+            var isScavRaid = localRaidSettings.playerSide == ESideType.Savage;
             var sessionData = GetSessionData(session);
             var raidInfo = GetRaidInfo(localRaidSettings, resultRaid, session.Profile);
 
@@ -79,38 +75,6 @@ namespace SPTLeaderboard.Services
             {
                 return false;
             }
-        }
-
-        /// <summary>
-        /// Deserializes profile data from raid result
-        /// </summary>
-        private ProfileData DeserializeProfileData(SessionResult resultRaid)
-        {
-            try
-            {
-                // Resolve the game's JSON token without referencing its namesake managed serializer.
-                var token = typeof(UnparsedData).GetProperty("JToken").GetValue(resultRaid.profile);
-                return JsonConvert.DeserializeObject<ProfileData>(token?.ToString());
-            }
-            catch (Exception e)
-            {
-                Logger.LogError($"[DeserializeProfileData] Cant parse data profile {e}");
-                return null;
-            }
-        }
-
-        /// <summary>
-        /// Determines raid type (PMC or SCAV)
-        /// </summary>
-        private bool DetermineRaidType(Profile profile, ProfileData profileData)
-        {
-            bool isScavRaid = profile.Side == EPlayerSide.Savage;
-            if (profileData != null)
-            {
-                isScavRaid = profileData.Info.Side == "Savage";
-            }
-
-            return isScavRaid;
         }
 
         /// <summary>
@@ -595,7 +559,7 @@ namespace SPTLeaderboard.Services
                 LongestShot = longestShot,
                 LongestHeadshot = longestHeadshot,
                 AverageShot = averageShot,
-                DiedPosition = PlayerHelper.Instance.LastDeathPosition,
+                DiedPosition = new PlayerCoordinates(PlayerHelper.Instance.LastDeathPosition),
                 BossKills = killedBoss,
                 SavageKills = killedSavage,
                 ModWeaponStats = processedStatTrackData,
@@ -648,7 +612,7 @@ namespace SPTLeaderboard.Services
                 LongestShot = longestShot,
                 LongestHeadshot = longestHeadshot,
                 AverageShot = averageShot,
-                DiedPosition = PlayerHelper.Instance.LastDeathPosition,
+                DiedPosition = new PlayerCoordinates(PlayerHelper.Instance.LastDeathPosition),
                 BossKills = killedBoss,
                 SavageKills = killedSavage,
                 ModWeaponStats = processedStatTrackData,

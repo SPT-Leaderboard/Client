@@ -9,7 +9,6 @@ using EFT.InventoryLogic;
 using EFT.PlayerIcons;
 using EFT.UI;
 using PlayerIcons;
-using SPTushonka.Reflection.Utils;
 using SPTLeaderboard.Data;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,12 +19,12 @@ namespace SPTLeaderboard.Utils
     {
         public IconSaver(IntPtr pointer) : base(pointer) { }
 
-        private bool _isShowed;
+        private bool _fullBodyCaptureInProgress;
         private ItemIcon _presetIcon;
         private PlayerModelView _targetPlayerModelView;
         private readonly CancellationTokenSource _destroyCancellation = new();
         
-        public GameObject clonePlayerModelViewObj;
+        private GameObject clonePlayerModelViewObj;
         public GameObject cachedPlayerModelViewObj;
         
         /// <summary>
@@ -58,56 +57,28 @@ namespace SPTLeaderboard.Utils
         /// </summary>
         public void CreateFullBodyIcon()
         {
-            if (clonePlayerModelViewObj != null)
-            {
-                _targetPlayerModelView = clonePlayerModelViewObj.GetComponentInChildren<PlayerModelView>();
-                if (_targetPlayerModelView)
-                {
-                    if (!_isShowed)
-                    {
-                        IEftSession backEndSession = PatchConstants.BackEndSession;
-                        if (backEndSession?.Profile != null)
-                        {
-                            _ = WaitForLoadingCompleteAsync(_destroyCancellation.Token);
-                            _ = _targetPlayerModelView.Show(PatchConstants.BackEndSession.Profile, null, null, 0f, null, false);
-                        }
-                        else
-                        {
-                            Logger.LogError("CreateFullIcon - BackEndSession.Profile is null. Cannot show player model view.");
-                        } 
-                    }
-                    else
-                    {
-                        PlayerModelLoaded();
-                    }
-                }
-                else
-                {
-                    Logger.LogWarning("Not found component PlayerModelView");
-                }
-            }
+            if (_fullBodyCaptureInProgress)
+                return;
+
+            _fullBodyCaptureInProgress = true;
+            _ = WaitForLoadingCompleteAsync(_destroyCancellation.Token);
         }
         
         /// <summary>
-        /// Capture screenshot from raw image and save by path
+        /// Capture the preview render texture and save it as a PNG
         /// </summary>
-        /// <param name="rawImage"></param>
+        /// <param name="renderTexture"></param>
         /// <param name="filePath"></param>
         /// <returns></returns>
-        private async Task<bool> CaptureFromRenderTextureAsync(RawImage rawImage, string filePath, CancellationToken cancellationToken = default)
+        private bool CaptureFromRenderTexture(RenderTexture renderTexture, string filePath)
         {
-            Texture source = rawImage.texture;
-            if (source is not RenderTexture renderTexture)
-            {
-                Logger.LogError("The texture in RawImage is not a RenderTexture!");
-                return false;
-            }
-            
             RenderTexture currentActiveRT = RenderTexture.active;
+            Texture2D texture2D = null;
+            Texture2D croppedTexture = null;
 
             try
             {
-                Texture2D texture2D = new(renderTexture.width, renderTexture.height, TextureFormat.ARGB32, false);
+                texture2D = new(renderTexture.width, renderTexture.height, TextureFormat.ARGB32, false);
                 
                 RenderTexture.active = renderTexture;
                 
@@ -115,19 +86,20 @@ namespace SPTLeaderboard.Utils
                 
                 texture2D.Apply();
 
-                Texture2D croppedTexture = CropCentered(texture2D);
-                
-                LeaderboardPlugin.SendProfileIcon(croppedTexture, true);
+                croppedTexture = CropCentered(texture2D);
+                if (!croppedTexture)
+                {
+                    Logger.LogWarning("[FullBodyIcon] Preview rendered a transparent image; keeping the previous icon.");
+                    return false;
+                }
                 
                 byte[] bytes = croppedTexture.EncodeToPNG();
                 
-                // Yield to allow other operations before file write
-                await Task.Yield();
-                cancellationToken.ThrowIfCancellationRequested();
+                RenderTexture.active = currentActiveRT;
                 File.WriteAllBytes(filePath, bytes);
+                Logger.LogInfo($"Saved fullbody icon in {filePath}");
+                LeaderboardPlugin.SendProfileIcon(croppedTexture, true);
                 
-                Destroy(texture2D);
-                Destroy(croppedTexture);
             }
             catch (Exception ex)
             {
@@ -139,6 +111,10 @@ namespace SPTLeaderboard.Utils
             finally
             {
                 RenderTexture.active = currentActiveRT;
+                if (croppedTexture && croppedTexture != texture2D)
+                    Destroy(croppedTexture);
+                if (texture2D)
+                    Destroy(texture2D);
             }
             
             return true;
@@ -147,40 +123,48 @@ namespace SPTLeaderboard.Utils
         /// <summary>
         /// Method when player model initialized and loaded
         /// </summary>
-        public void PlayerModelLoaded()
+        private void CaptureFullBodyIcon()
         {
-            _ = PlayerModelLoadedAsync(_destroyCancellation.Token);
-        }
+            var camera = _targetPlayerModelView.transform.Find("Camera_inventory")?.GetComponent<Camera>();
+            var renderTexture = camera ? camera.targetTexture : null;
+            if (!renderTexture)
+                renderTexture = clonePlayerModelViewObj.GetComponent<RawImage>()?.texture?.TryCast<RenderTexture>();
 
-        private async Task PlayerModelLoadedAsync(CancellationToken cancellationToken = default)
-        {
-            RawImage rawImage = clonePlayerModelViewObj.GetComponent<RawImage>();
-
-            if (rawImage)
+            if (!camera && !renderTexture)
             {
-                bool success = await CaptureFromRenderTextureAsync(rawImage, GlobalData.LeaderboardFullImagePath, cancellationToken);
-                
-                if (success)
-                {
-                    Logger.LogInfo("Saved fullbody icon");
-                }
-                else
-                {
-                    Logger.LogWarning("Not saved fullbody icon");
-                }
-            }
-            else
-            {
-                Logger.LogWarning("RawImage not found in PlayerModelView");
+                Logger.LogWarning("[FullBodyIcon] No preview camera or render texture");
+                LogPreviewHierarchy();
+                return;
             }
 
-            if (!cancellationToken.IsCancellationRequested)
+            RenderTexture ownedTexture = null;
+            var previousTarget = camera ? camera.targetTexture : null;
+            var previousActive = RenderTexture.active;
+            try
             {
-                _isShowed = false;
-                _targetPlayerModelView?.Close();
-                Destroy(clonePlayerModelViewObj);
-                clonePlayerModelViewObj = null;
-                _targetPlayerModelView = null;
+                if (!renderTexture)
+                {
+                    ownedTexture = new RenderTexture(2160, 2160, 24, RenderTextureFormat.ARGB32);
+                    renderTexture = ownedTexture;
+                    Logger.LogDebugInfo("[FullBodyIcon] Rendering preview into a dedicated texture");
+                }
+
+                if (camera)
+                {
+                    camera.targetTexture = renderTexture;
+                    camera.Render();
+                }
+
+                if (!CaptureFromRenderTexture(renderTexture, GlobalData.LeaderboardFullImagePath))
+                    Logger.LogWarning("[FullBodyIcon] Full-body icon was not saved");
+            }
+            finally
+            {
+                if (camera)
+                    camera.targetTexture = previousTarget;
+                RenderTexture.active = previousActive;
+                if (ownedTexture)
+                    Destroy(ownedTexture);
             }
         }
         
@@ -198,23 +182,27 @@ namespace SPTLeaderboard.Utils
             else
             {
                 prefab = cachedPlayerModelViewObj;
-                Logger.LogWarning("CreateClonedPlayerModelView - Prefab is cache.");
+                Logger.LogDebugInfo("CreateClonedPlayerModelView - Using cached prefab.");
             }
-            GameObject parent = GameObject.Find("Menu UI/UI/Matchmaker Time Has Come");
-            
-            var flag = parent == null || prefab == null;
+            var flag = prefab == null;
             GameObject clonedPlayerModelObject;
             if (flag)
             {
-                Logger.LogError("CreateClonedPlayerModelView - Parent or Prefab is null.");
+                Logger.LogError("CreateClonedPlayerModelView - Prefab is null.");
                 clonedPlayerModelObject = null;
             }
             else
             {
-                GameObject copyPlayerModel = Instantiate(prefab, parent.transform);
+                GameObject copyPlayerModel = Instantiate(prefab, transform);
                 copyPlayerModel.name = "[SPTLeaderboard] PlayerModelView";
-                copyPlayerModel.SetActive(true);
                 copyPlayerModel.transform.position = GetOffScreenPosition();
+                var canvasGroup = copyPlayerModel.GetComponent<CanvasGroup>();
+                if (!canvasGroup)
+                    canvasGroup = copyPlayerModel.AddComponent<CanvasGroup>();
+                canvasGroup.alpha = 0f;
+                canvasGroup.interactable = false;
+                canvasGroup.blocksRaycasts = false;
+                copyPlayerModel.SetActive(true);
 
                 try
                 {
@@ -348,14 +336,8 @@ namespace SPTLeaderboard.Utils
         /// <returns></returns>
         private Texture2D CropCentered(Texture2D original)
         {
-            const int targetWidth = 1295;
+            int targetWidth = Mathf.Min(1295, original.width);
             int targetHeight = original.height; // Keep full height
-
-            if (original.width < targetWidth)
-            {
-                Logger.LogWarning("Original width is less than target width. Returning original.");
-                return original;
-            }
 
             int centerX = original.width / 2;
             int startX = centerX - (targetWidth / 2);
@@ -364,6 +346,9 @@ namespace SPTLeaderboard.Utils
             startX = Mathf.Clamp(startX, 0, original.width - targetWidth);
 
             Color[] pixels = original.GetPixels(startX, 0, targetWidth, targetHeight);
+            if (!Array.Exists(pixels, pixel => pixel.a > 0f))
+                return null;
+
             Texture2D cropped = new Texture2D(targetWidth, targetHeight, TextureFormat.RGBA32, false);
             cropped.SetPixels(pixels);
             cropped.Apply();
@@ -376,23 +361,117 @@ namespace SPTLeaderboard.Utils
         /// </summary>
         private async Task WaitForLoadingCompleteAsync(CancellationToken cancellationToken = default)
         {
-            while (!_targetPlayerModelView.LoadingComplete && !cancellationToken.IsCancellationRequested)
+            try
             {
-                await Task.Yield();
-            }
+                cancellationToken.ThrowIfCancellationRequested();
+                clonePlayerModelViewObj = CreateClonedPlayerModelView();
+                if (!clonePlayerModelViewObj)
+                    return;
 
-            if (cancellationToken.IsCancellationRequested)
+                HidePlayerModelExtraElements();
+                _targetPlayerModelView = clonePlayerModelViewObj.GetComponentInChildren<PlayerModelView>();
+                var profile = PlayerHelper.GetSession()?.GetProfileBySide(ESideType.Pmc);
+                if (!_targetPlayerModelView || profile == null)
+                {
+                    Logger.LogWarning("[FullBodyIcon] Player model view or profile unavailable");
+                    return;
+                }
+
+                var load = _targetPlayerModelView.Show(profile, null, null, 0f, null, false);
+                Logger.LogDebugInfo("[FullBodyIcon] Starting PMC preview on the match confirmation screen");
+                long deadline = Environment.TickCount64 + 15000;
+                while (_targetPlayerModelView && !load.IsCompleted && Environment.TickCount64 < deadline)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    await Task.Yield();
+                }
+
+                if (!_targetPlayerModelView || !load.IsCompleted ||
+                    load.Status != Il2CppSystem.Threading.Tasks.TaskStatus.RanToCompletion)
+                {
+                    Logger.LogWarning($"[FullBodyIcon] Model did not finish loading (status: {load.Status})");
+                    return;
+                }
+
+                // Show completing does not guarantee that the preview body is ready.
+                while (_targetPlayerModelView &&
+                       (!_targetPlayerModelView.LoadingComplete || !_targetPlayerModelView.PlayerBody) &&
+                       Environment.TickCount64 < deadline)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    await Task.Yield();
+                }
+
+                if (!_targetPlayerModelView || !_targetPlayerModelView.LoadingComplete || !_targetPlayerModelView.PlayerBody)
+                {
+                    Logger.LogWarning("[FullBodyIcon] Preview body was not ready before capture timeout");
+                    LogPreviewHierarchy();
+                    return;
+                }
+
+                await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+                if (clonePlayerModelViewObj)
+                    CaptureFullBodyIcon();
+                else
+                    Logger.LogWarning("[FullBodyIcon] Model view was destroyed before capture");
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError($"[FullBodyIcon] Capture failed: {ex}");
+            }
+            finally
+            {
+                try
+                {
+                    if (_targetPlayerModelView)
+                        _targetPlayerModelView.Close();
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogWarning($"[FullBodyIcon] Failed to close preview: {ex}");
+                }
+                finally
+                {
+                    if (clonePlayerModelViewObj)
+                        Destroy(clonePlayerModelViewObj);
+                    clonePlayerModelViewObj = null;
+                    _targetPlayerModelView = null;
+                    _fullBodyCaptureInProgress = false;
+                }
+            }
+        }
+
+        private void LogPreviewHierarchy()
+        {
+#if DEBUG
+            if (!clonePlayerModelViewObj)
                 return;
-            }
 
-            _isShowed = true;
-            await Task.Delay(TimeSpan.FromSeconds(2f), cancellationToken);
+            var root = clonePlayerModelViewObj.transform;
+            Logger.LogInfo($"[FullBodyIcon] Parent={root.parent.name}, active={root.gameObject.activeInHierarchy}, " +
+                           $"LoadingComplete={(_targetPlayerModelView && _targetPlayerModelView.LoadingComplete)}, " +
+                           $"PlayerBody={(_targetPlayerModelView && _targetPlayerModelView.PlayerBody)}");
 
-            if (!cancellationToken.IsCancellationRequested)
+            foreach (var node in root.GetComponentsInChildren<Transform>(true))
             {
-                PlayerModelLoaded();
+                var path = node.name;
+                for (var ancestor = node.parent; ancestor && ancestor != root; ancestor = ancestor.parent)
+                    path = $"{ancestor.name}/{path}";
+
+                var preview = node.GetComponent<PlayerModelView>();
+                var image = node.GetComponent<RawImage>();
+                var camera = node.GetComponent<Camera>();
+                if (node == root || node.parent == root || preview || image || camera)
+                {
+                    Logger.LogInfo($"[FullBodyIcon] {path}: active={node.gameObject.activeInHierarchy}, " +
+                                   $"view={preview != null}, imageTexture={(image ? image.texture?.name : null)}, " +
+                                   $"cameraEnabled={camera && camera.enabled}, cameraTarget={(camera ? camera.targetTexture?.name : null)}");
+                }
             }
+#endif
         }
 
         private void OnDestroy()
@@ -434,7 +513,17 @@ namespace SPTLeaderboard.Utils
             }
             else
             {
-                SetChildActive(clonePlayerModelViewObj, "IconsContainer", false);
+                var iconsContainer = clonePlayerModelViewObj.transform.Find("IconsContainer");
+                if (iconsContainer != null)
+                    iconsContainer.gameObject.SetActive(false);
+
+                foreach (var name in new[] { "IconsContainerLeft", "IconsContainerRight" })
+                {
+                    var container = clonePlayerModelViewObj.transform.Find(name);
+                    if (container)
+                        container.gameObject.SetActive(false);
+                }
+
                 SetChildActive(clonePlayerModelViewObj, "DragTrigger", false);
                 SetChildActive(clonePlayerModelViewObj, "BottomField", false);
             }

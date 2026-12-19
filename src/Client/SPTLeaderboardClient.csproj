@@ -17,13 +17,14 @@
         <Optimize>true</Optimize>
     </PropertyGroup>
     <ItemGroup>
+        <ProjectReference Include="..\Server\SPTLeaderboardServer.csproj" ReferenceOutputAssembly="false" />
         <Reference Include="$(InteropDir)\PlayerEnums.dll" Private="false" />
         <Reference Include="$(InteropDir)\Il2CppSystem.dll;$(InteropDir)\Diz.Binding.dll" Private="false" />
         <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
         <Reference Include="$(BepInExDir)\core\0Harmony.dll;$(BepInExDir)\core\BepInEx.Core.dll;$(BepInExDir)\core\BepInEx.Unity.IL2CPP.dll;$(BepInExDir)\core\Il2CppInterop.Runtime.dll;$(BepInExDir)\core\SemanticVersioning.dll" Private="false" />
         <Reference Include="$(SptPluginsDir)\SPTushonka.Common.dll;$(SptPluginsDir)\SPTushonka.Reflection.dll" Private="false" />
         <Reference Include="$(InteropDir)\Assembly-CSharp.dll;$(InteropDir)\Assembly-CSharp-firstpass.dll;$(InteropDir)\Il2Cppmscorlib.dll;$(InteropDir)\CommonExtensions.dll;$(InteropDir)\Comfort.dll;$(InteropDir)\Comfort.Unity.dll;$(InteropDir)\BitPacking.dll;$(InteropDir)\BSG.GameSettings.dll;$(InteropDir)\Sirenix.Serialization.dll" Private="false" />
-        <Reference Include="$(InteropDir)\Unity.TextMeshPro.dll;$(InteropDir)\UnityEngine.CoreModule.dll;$(InteropDir)\UnityEngine.ImageConversionModule.dll;$(InteropDir)\UnityEngine.IMGUIModule.dll;$(InteropDir)\UnityEngine.InputLegacyModule.dll;$(InteropDir)\UnityEngine.TextRenderingModule.dll;$(InteropDir)\UnityEngine.UI.dll;$(InteropDir)\UnityEngine.UIModule.dll;$(InteropDir)\UnityEngine.UnityWebRequestModule.dll" Private="false" />
+        <Reference Include="$(InteropDir)\Unity.TextMeshPro.dll;$(InteropDir)\UnityEngine.CoreModule.dll;$(InteropDir)\UnityEngine.ImageConversionModule.dll;$(InteropDir)\UnityEngine.IMGUIModule.dll;$(InteropDir)\UnityEngine.InputLegacyModule.dll;$(InteropDir)\UnityEngine.TextRenderingModule.dll;$(InteropDir)\UnityEngine.UI.dll;$(InteropDir)\UnityEngine.UIModule.dll" Private="false" />
         <EmbeddedResource Include="..\..\BuildScripts\map_zones.json" LogicalName="SPTLeaderboard.BuildScripts.map_zones.json" />
     </ItemGroup>
     <Target Name="StagePlugin" AfterTargets="Build">
@@ -33,5 +34,8 @@
         </ItemGroup>
         <Copy SourceFiles="@(PluginFile)" DestinationFolder="$(MSBuildProjectDirectory)\..\..\BuildScripts\Build\$(ClientPluginDir)" />
         <Copy Condition="'$(InstallToGame)' == 'true'" SourceFiles="@(PluginFile)" DestinationFolder="$(TarkovDir)\$(ClientPluginDir)" />
+    </Target>
+    <Target Name="PackFullMod" AfterTargets="StagePlugin" Condition="'$(OS)' == 'Windows_NT' and '$(DesignTimeBuild)' != 'true'">
+        <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\..\BuildScripts\Pack-FullMod.ps1&quot; -Configuration $(Configuration) -SkipServerBuild" />
     </Target>
 </Project>

@@ -1,3 +1,4 @@
+using System;
 using System.Reflection;
 using EFT;
 using SPTushonka.Reflection.Patching;
@@ -18,11 +19,11 @@ namespace SPTLeaderboard.Patches
         [PatchPrefix]
         static bool Prefix(SessionResult results)
         {
+            LeaderboardPlugin.Instance.StopInRaidHeartbeat();
+
             if (!Settings.Instance.EnableSendData.Value)
                 return true;
 
-            LeaderboardPlugin.Instance.StopInRaidHeartbeat();
-            
             HeartbeatSender.Send(results.result == ExitStatus.Transit ? PlayerState.IN_TRANSIT : PlayerState.RAID_END);
             
             Utils.Logger.LogDebugWarning("[State] Player ended raid");
@@ -32,7 +33,18 @@ namespace SPTLeaderboard.Patches
         [PatchPostfix]
         static void Postfix(LocalRaidSettings settings, SessionResult results)
         {
-            ProcessProfileService.Create().ProcessAndSendProfile(settings, results);
+            if (!Settings.Instance.EnableSendData.Value)
+                return;
+
+            try
+            {
+                Utils.Logger.LogDebugInfo("[RaidReport] Preparing leaderboard report");
+                ProcessProfileService.Create().ProcessAndSendProfile(settings, results);
+            }
+            catch (Exception ex)
+            {
+                Utils.Logger.LogError($"[RaidReport] Failed to prepare leaderboard report: {ex}");
+            }
         }
     }
 }

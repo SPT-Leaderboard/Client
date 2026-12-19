@@ -23,7 +23,7 @@ namespace SPTLeaderboard.Configuration
 		public ConfigEntry<int> SupportInRaidConnectionTimer;
 
 #if DEBUG
-		public ConfigEntry<KeyboardShortcut> ToggleZonesInterfaceKey;
+		public ConfigEntry<KeyCode> ToggleZonesInterfaceKey;
 		public ConfigEntry<bool> Debug;
 #endif
 #if DEBUG || BETA
@@ -49,7 +49,7 @@ namespace SPTLeaderboard.Configuration
 			ToggleZonesInterfaceKey = configFile.Bind(
 				"1. Settings",
 				"Toggle Zones Interface Key",
-				new KeyboardShortcut(KeyCode.F2),
+				KeyCode.F2,
 				new ConfigDescription(
 					"Keybind to toggle ZonesInterface visibility",
 					null,

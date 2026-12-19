@@ -86,5 +86,12 @@ namespace SPTLeaderboard.Patches
             LeaderboardPlugin.SendPreRaidData(preRaidData);
             return true;
         }
+
+        [PatchPostfix]
+        static void Postfix()
+        {
+            if (Settings.Instance.EnableSendData.Value)
+                LeaderboardPlugin.Instance.CreateIconFullBodyPlayer();
+        }
     }
 }

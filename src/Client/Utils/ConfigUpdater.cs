@@ -25,13 +25,14 @@ namespace SPTLeaderboard.Utils
                 request.OnSuccess = (response, code) =>
                 {
                     var configResponse = JsonConvert.DeserializeObject<ConfigResponseData>(response);
-                    if (configResponse == null || !configResponse.Authorized)
+                    if (configResponse == null)
                     {
-                        Logger.LogWarning("[ConfigUpdater] Player is not authorized to receive config");
+                        Logger.LogWarning("[ConfigUpdater] Empty config response; keeping current equipment limits");
                         return;
                     }
 
-                    if (configResponse.IsBusyHands && !LeaderboardPlugin.Instance.busyHandsPatchesEnabled)
+                    if (configResponse.Authorized && configResponse.IsBusyHands &&
+                        !LeaderboardPlugin.Instance.busyHandsPatchesEnabled)
                     {
                         new KeyDoorUnlockChancePatch().Enable();
                         new KeycardDoorUnlockChancePatch().Enable();
@@ -39,25 +40,22 @@ namespace SPTLeaderboard.Utils
                     }
 
                     var newConfig = configResponse.Config;
-
-                    if (newConfig != null)
+                    if (newConfig == null)
                     {
-                        Logger.LogInfo($"[ConfigUpdater] Received config: {response}");
-                    
-                        if(newConfig.TacticalVest <= 0 || newConfig.Pockets <= 0 || newConfig.Backpack <= 0 || newConfig.SecuredContainer <= 0 || newConfig.Stash <= 0 )
-                            return;
-                    
-                        GlobalData.EquipmentLimits = new EquipmentData
-                        {
-                            TacticalVest = newConfig.TacticalVest,
-                            Pockets = newConfig.Pockets,
-                            Backpack = newConfig.Backpack,
-                            SecuredContainer = newConfig.SecuredContainer,
-                            Stash = newConfig.Stash
-                        };
-                    
-                        LeaderboardPlugin.Instance.configLimitsUpdated = true;
+                        Logger.LogWarning("[ConfigUpdater] Response contains no equipment limits; keeping current limits");
+                        return;
                     }
+
+                    if (newConfig.TacticalVest <= 0 || newConfig.Pockets <= 0 || newConfig.Backpack <= 0 ||
+                        newConfig.SecuredContainer <= 0 || newConfig.Stash <= 0)
+                    {
+                        Logger.LogWarning("[ConfigUpdater] Invalid equipment limits; keeping current limits");
+                        return;
+                    }
+
+                    GlobalData.EquipmentLimits = newConfig;
+                    LeaderboardPlugin.Instance.configLimitsUpdated = true;
+                    Logger.LogInfo($"[ConfigUpdater] Equipment limits applied (authorized: {configResponse.Authorized})");
                 };
                 request.SetData(JsonConvert.SerializeObject(new ConfigRequestData
                 {
@@ -80,7 +78,12 @@ namespace SPTLeaderboard.Utils
                 string currentVersion = GetCurrentZonesVersion();
                 
                 var request = NetworkApiRequest.CreateGet(GlobalData.ZonesConfigUrl);
-                request.OnSuccess = (response, code) =>
+                request.OnSuccess = (response, _) => ApplyZones(response);
+                request.OnFail = (error, code) =>
+                    SetZonesConfigDataFallback($"[UpdateZones] Failed to fetch zones config (HTTP {code}): {error}");
+                request.Send();
+
+                void ApplyZones(string response)
                 {
                     try
                     {
@@ -149,18 +152,11 @@ namespace SPTLeaderboard.Utils
                     {
                         SetZonesConfigDataFallback($"[UpdateZones] Error processing zones config: {ex.Message}");
                     }
-                };
-                
-                request.OnFail = (error, code) =>
-                {
-                    SetZonesConfigDataFallback($"[UpdateZones] Failed to fetch zones config: {error}");
-                };
-                
-                request.Send();
+                }
             }
             catch (Exception ex)
             {
-                SetZonesConfigDataFallback($"Error update zones config: {ex.Message}");
+                SetZonesConfigDataFallback($"[UpdateZones] Failed to fetch zones config: {ex.Message}");
             }
         }
         

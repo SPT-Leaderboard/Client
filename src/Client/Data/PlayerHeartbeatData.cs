@@ -1,6 +1,4 @@
 ﻿using Newtonsoft.Json;
-using SPTLeaderboard.Enums;
-using UnityEngine;
 
 namespace SPTLeaderboard.Data
 {
@@ -49,7 +47,7 @@ namespace SPTLeaderboard.Data
         public string Token { get; set; }
         
         [JsonProperty("cords")]
-        public Vector3 CurrentCoordinates { get; set; }
+        public PlayerCoordinates CurrentCoordinates { get; set; }
 
         [JsonProperty("state")]
         public string State { get; set; }
