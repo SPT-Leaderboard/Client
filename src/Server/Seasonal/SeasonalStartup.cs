@@ -6,8 +6,10 @@ using SPTarkov.Server.Core.DI;
 namespace SPTLeaderboard.Server.Seasonal;
 
 [Injectable(InjectionType.Singleton, OnLoadOrder.PostLoad)]
-public sealed class SeasonalStartup(SeasonalSaves saves, WebsiteSeasonCards cards, ISptLogger<SeasonalStartup> logger) : IOnLoad
+public sealed class SeasonalStartup(SeasonalSaves saves, WebsiteSeasonCards cards, WebsiteWallet wallet, SeasonalCheckout checkout, ISptLogger<SeasonalStartup> logger) : IOnLoad
 {
+    internal static SeasonalCheckout Checkout { get; private set; } = null!;
+    internal static WebsiteWallet Wallet { get; private set; } = null!;
     internal static WebsiteSeasonCards Cards { get; private set; } = null!;
     internal static SeasonalSaves Saves { get; private set; } = null!;
     internal static ISptLogger<SeasonalStartup> Logger { get; private set; } = null!;
@@ -16,6 +18,8 @@ public sealed class SeasonalStartup(SeasonalSaves saves, WebsiteSeasonCards card
     {
         Saves = saves;
         Cards = cards;
+        Wallet = wallet;
+        Checkout = checkout;
         Logger = logger;
         saves.Load();
 

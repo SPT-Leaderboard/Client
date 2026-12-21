@@ -31,6 +31,7 @@ internal static class SeasonalSession
     private static CancellationTokenSource _lifetime = new();
     internal static CancellationToken Lifetime => _lifetime.Token;
     internal static bool SeasonalSelected { get; private set; }
+    private static bool _showNonSeasonalNotice;
 
     // Selection alone is insufficient: while switching, EFT may still expose the previous PMC.
     // Read IL2CPP objects only on the game thread.
@@ -52,6 +53,7 @@ internal static class SeasonalSession
             return;
 
         SeasonalSelected = seasonal;
+        _showNonSeasonalNotice = !seasonal;
         var previous = _lifetime;
         _lifetime = new();
         previous.Cancel();
@@ -62,6 +64,23 @@ internal static class SeasonalSession
         Utils.HeartbeatSender.ResetCooldown();
         Utils.PlayerHelper.Instance.Player = null;
         LeaderboardPlugin.Instance.IsPMCSelected = true;
+    }
+
+    internal static void ShowModeNotice()
+    {
+        if (!_showNonSeasonalNotice || SeasonalSelected)
+        {
+            return;
+        }
+
+        var session = Utils.PlayerHelper.GetSession();
+        if (session?.Profile == null || session.GetPhpSessionId() == _link?.Seasonal)
+        {
+            return;
+        }
+
+        _showNonSeasonalNotice = false;
+        Services.LocalizationService.NotificationWarning("SPTLB only works on the Seasonal PvP character.");
     }
 
     internal static string LoadStatTrack()
@@ -167,6 +186,24 @@ internal static class SeasonalSession
         {
             LeaderboardPlugin.logger.LogWarning($"Could not prepare Seasonal creation ({error.GetType().Name}).");
             return false;
+        }
+    }
+
+    internal static async Task RefreshCardsAfterUploadAsync()
+    {
+        if (!IsActive || _link == null)
+        {
+            return;
+        }
+
+        try
+        {
+            await SendAsync<CreationReply>("refresh-cards", _link.Seasonal, new { }, Lifetime).ConfigureAwait(false);
+        }
+        catch (Exception error) when (error is HttpRequestException or OperationCanceledException
+            or System.Text.Json.JsonException)
+        {
+            LeaderboardPlugin.logger.LogDebug($"Could not refresh the Seasonal card ({error.GetType().Name}).");
         }
     }
 

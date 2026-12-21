@@ -57,5 +57,5 @@ public sealed class WebsiteSeasonCards
     }
 }
 
-internal sealed record WebsiteCardFeed(DateTimeOffset? SeasonEndsAt, WebsiteCardProfile[]? Profiles);
-internal sealed record WebsiteCardProfile(string Id, double KdPmc, int RaidsSurvivedPmc);
+internal sealed record WebsiteCardFeed(int Season, DateTimeOffset? SeasonEndsAt, WebsiteCardProfile[]? Profiles);
+internal sealed record WebsiteCardProfile(string Id, double KdPmc, int RaidsSurvivedPmc, string[]? AchievementIds);

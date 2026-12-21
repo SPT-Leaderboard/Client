@@ -72,6 +72,7 @@ namespace SPTLeaderboard.Patches
         [PatchPostfix]
         static void Postfix()
         {
+            Seasonal.SeasonalSession.ShowModeNotice();
             if (Settings.CanSend)
                 LeaderboardPlugin.Instance.RetryFullBodyIconInMenu();
         }

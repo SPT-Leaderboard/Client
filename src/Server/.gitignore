@@ -427,3 +427,6 @@ fabric.properties
 launchSettings.json
 src/obj/
 src/bin/
+
+src/Client/*.csproj
+src/Server/*.csproj

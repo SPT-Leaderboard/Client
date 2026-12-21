@@ -35,6 +35,18 @@ public sealed class SeasonalRouter(JsonUtil json, HttpResponseUtil response, Sea
             return json.Serialize(new { available = leaderboard.HasLoaded, players })!;
         }),
 
+    new RouteAction<EmptyRequestData>("/v2/shop/seasonal-characters/refresh-cards",
+        async (_, _, session, _, _) =>
+        {
+            if (!saves.IsSeasonal(session))
+            {
+                return json.Serialize(new { ready = false })!;
+            }
+
+            await cards.ReadAsync(afterRaid: true);
+            return json.Serialize(new { ready = true })!;
+        }),
+
     // The native tab needs an active display state to show the website standings.
     new RouteAction<EmptyRequestData>("/client/leagues/state",
         async (_, _, session, output, _) => !saves.IsSeasonal(session)

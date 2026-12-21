@@ -1,4 +1,4 @@
-﻿using SPTarkov.Common.Models.Logging;
+using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
 using SPTarkov.Server.Core.Models.Spt.Mod;
@@ -10,8 +10,8 @@ namespace SPTLeaderboard.Server
         public string ModGuid { get; init; } = "github.SPT-Leaderboard.Server";
         public string Name { get; init; } = "SPTLeaderboard.Server";
         public string Author { get; init; } = "Harmony";
-        public List<string>? Contributors { get; init; } = ["Katrin0522", "yuyui.moe", "RuKira", "Sebastian"];
-        public SemanticVersioning.Version Version { get; init; } = new("4.2.4");
+        public List<string>? Contributors { get; init; } = ["Katrin0522", "yuyui.moe", "RuKira", "xpire"];
+        public SemanticVersioning.Version Version { get; init; } = new("4.2.5");
         public SemanticVersioning.Range SptVersion { get; init; } = new("~5.0.0");
 
         public bool HasPrepatcher { get; init; } = false;

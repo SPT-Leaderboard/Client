@@ -35,7 +35,9 @@ internal static class WebsiteCardPatch
         var player = FindPlayer(feed, link, sessionId);
         if (player != null && link != null)
         {
-            await SeasonalStartup.Saves.InitializeSyncedEconomyAsync(new MongoId(link.Seasonal));
+            var seasonalId = new MongoId(link.Seasonal);
+            await SeasonalStartup.Saves.InitializeSyncedEconomyAsync(seasonalId);
+            await SeasonalStartup.Wallet.RefreshAsync(seasonalId);
         }
 
         if (player != null || feed.SeasonEndsAt.HasValue)
@@ -45,9 +47,24 @@ internal static class WebsiteCardPatch
             {
                 card.SeasonalInfo.KdPmc = player.KdPmc;
                 card.SeasonalInfo.RaidsSurvivedPmc = player.RaidsSurvivedPmc;
+                if (player.AchievementIds != null)
+                {
+                    var achievements = player.AchievementIds
+                        .Where(id => id is { Length: 24 } && id.All(Uri.IsHexDigit))
+                        .Select(id => new MongoId(id)).Distinct().ToList();
+
+                    card.SeasonalInfo.Achievements = new CharacterSelectionAchievements
+                    {
+                        CompletedAchievementIds = achievements
+                    };
+                }
             }
 
             card.SeasonalInfo.SeasonEndAt = feed.SeasonEndsAt?.ToString("O");
+            if (feed.Season > 0)
+            {
+                card.SeasonalInfo.SeasonNameLocalizationKey = $"SPTLB Season {feed.Season}";
+            }
         }
 
         return result;
@@ -75,6 +92,7 @@ internal static class WebsiteRaidRefreshPatch
     private static async ValueTask<string> RefreshAfterSaveAsync(ValueTask<string> original, MongoId sessionId)
     {
         string result = await original;
+        await SeasonalStartup.Wallet.RefreshAsync(sessionId);
         var feed = await SeasonalStartup.Cards.ReadAsync(afterRaid: true);
         if (WebsiteCardPatch.FindPlayer(feed, SeasonalStartup.Saves.ForSession(sessionId), sessionId) != null)
         {

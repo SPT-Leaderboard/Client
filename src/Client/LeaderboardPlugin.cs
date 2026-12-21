@@ -178,7 +178,11 @@ namespace SPTLeaderboard
 
         internal void Update()
         {
-            if (!SeasonalSession.SeasonalSelected) return;
+            if (!SeasonalSession.IsActive)
+            {
+                return;
+            }
+
             UpdateInRaidHeartbeat();
             HandleKeybind();
 #if DEBUG || BETA
@@ -206,7 +210,10 @@ namespace SPTLeaderboard
 
         internal void FixedUpdate()
         {
-            FixedTick?.Invoke();
+            if (SeasonalSession.IsActive)
+            {
+                FixedTick?.Invoke();
+            }
         }
 
 
@@ -416,6 +423,8 @@ namespace SPTLeaderboard
                     
                     if (responseData.Response == "success")
                     {
+                        _ = SeasonalSession.RefreshCardsAfterUploadAsync();
+
                         if (responseData.AddedToBalance > 0 && Settings.Instance.ShowPointsNotification.Value)
                         {
                             LocalizationService.Notification(LocalizationService.Instance.GetLocaleCoin(responseData.AddedToBalance));

@@ -92,7 +92,7 @@ internal sealed class WebsiteBoardPatch : ModulePatch
     private static IEnumerator LoadStandings(SeasonsLeaderboardTab tab, RectTransform panel, TextMeshProUGUI status,
         TMP_FontAsset font, string sessionId, bool hasNativeHeader, SeasonsLeaderboardView template)
     {
-        var request = SeasonalSession.GetStandingsAsync(sessionId, SeasonalSession.Lifetime);
+        var request = WebsiteStandingsLoader.LoadAsync(sessionId, SeasonalSession.Lifetime);
         while (!request.IsCompleted)
         {
             yield return null;
