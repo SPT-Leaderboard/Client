@@ -158,6 +158,44 @@ public sealed class WebsiteWallet(TarcoinStoreService shop, HttpResponseUtil res
         return null;
     }
 
+    internal async Task SavePerksAsync(MongoId sessionId, string[] perks)
+    {
+        try
+        {
+            string? token = credentials.TokenFor(sessionId);
+            if (token == null || !SeasonalStartup.Saves.IsSeasonal(sessionId))
+            {
+                return;
+            }
+
+            var gate = Gate(sessionId);
+            await gate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                using var request = CreateRequest(token, new
+                {
+                    action = "perks",
+                    profileId = sessionId.ToString(),
+                    perks
+                });
+                using var reply = await _http.SendAsync(request).ConfigureAwait(false);
+                if (!reply.IsSuccessStatusCode)
+                {
+                    SeasonalStartup.Logger.Warning($"Seasonal perks were not saved on the website ({reply.StatusCode}).");
+                }
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }
+        catch (Exception error) when (error is HttpRequestException or OperationCanceledException
+            or System.Text.Json.JsonException or IOException or UnauthorizedAccessException)
+        {
+            SeasonalStartup.Logger.Warning($"Seasonal perks save request failed ({error.GetType().Name}).");
+        }
+    }
+
     internal async Task RefundAsync(MongoId sessionId, string requestId)
     {
         string? token = credentials.TokenFor(sessionId);

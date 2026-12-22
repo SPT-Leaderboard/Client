@@ -3,6 +3,8 @@ using System.Text.Json;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Profile;
+using SeasonalPerkEffectParameters = SPTarkov.Server.Core.Models.Eft.Common.Tables.SeasonalPerkEffectParameters;
+using AllergyPerkEffectParameters = SPTarkov.Server.Core.Models.Eft.Common.Tables.AllergyPerkEffectParameters;
 using SPTarkov.Server.Core.Servers;
 using SPTarkov.Server.Core.Utils;
 
@@ -17,6 +19,7 @@ public sealed class SeasonalSaves(SaveServer saveServer, HashUtil hashUtil, Http
     private readonly ConcurrentDictionary<MongoId, SeasonalLink> _bySeasonal = new();
     private readonly ConcurrentDictionary<MongoId, string[]> _pendingPerks = new();
     private readonly HashSet<string> _validPerks = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, AllergyDefinition> _allergyPerks = new(StringComparer.Ordinal);
 
     internal bool Enabled { get; set; }
 
@@ -50,8 +53,47 @@ public sealed class SeasonalSaves(SaveServer saveServer, HashUtil hashUtil, Http
                 if (id != null)
                 {
                     _validPerks.Add(id);
+                    ReadAllergyDefinition(id, perk);
                 }
             }
+        }
+    }
+
+    private void ReadAllergyDefinition(string id, JsonElement perk)
+    {
+        if (!perk.TryGetProperty("effects", out var effects) || effects.ValueKind != JsonValueKind.Array)
+        {
+            return;
+        }
+
+        foreach (var effect in effects.EnumerateArray())
+        {
+            if (effect.ValueKind != JsonValueKind.Object
+                || !effect.TryGetProperty("effectId", out var effectId)
+                || effectId.GetString() != "allergy")
+            {
+                continue;
+            }
+
+            int slots = effect.TryGetProperty("randomSlotCount", out var slotElement)
+                && slotElement.TryGetInt32(out int value) ? value : 0;
+            var items = new List<string>();
+            if (effect.TryGetProperty("itemFilter", out var filter)
+                && filter.TryGetProperty("include", out var include) && include.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var rule in include.EnumerateArray())
+                {
+                    if (rule.ValueKind == JsonValueKind.Object
+                        && rule.TryGetProperty("field", out var field) && field.GetString() == "_tpl"
+                        && rule.TryGetProperty("value", out var itemValue)
+                        && itemValue.GetString() is { Length: 24 } tpl)
+                    {
+                        items.Add(tpl);
+                    }
+                }
+            }
+
+            _allergyPerks[id] = new AllergyDefinition(slots, items.Distinct(StringComparer.Ordinal).ToArray());
         }
     }
 
@@ -211,6 +253,63 @@ public sealed class SeasonalSaves(SaveServer saveServer, HashUtil hashUtil, Http
         _byOwner[new MongoId(link.Owner)] = link;
     }
 
+    internal async Task ApplyPerksAsync(MongoId seasonalId, string[] ids)
+    {
+        if (!IsSeasonal(seasonalId) || !HasProfile(seasonalId) || IsWiped(seasonalId))
+        {
+            return;
+        }
+
+        var selected = ids.Distinct(StringComparer.Ordinal).Where(_validPerks.Contains).ToArray();
+        var profile = saveServer.GetProfile(seasonalId);
+        var pmc = profile.CharacterData?.PmcData;
+        if (pmc == null)
+        {
+            return;
+        }
+
+        var current = pmc.SeasonalPerks?.Select(perk => perk.ToString()).ToArray() ?? [];
+        bool same = current.Length == selected.Length
+            && current.OrderBy(id => id, StringComparer.OrdinalIgnoreCase)
+                .SequenceEqual(selected.OrderBy(id => id, StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
+        bool needsAllergy = selected.Any(_allergyPerks.ContainsKey)
+            && pmc.SeasonalPerkEffectParameters?.Allergy is not { Count: > 0 };
+        if (same && !needsAllergy)
+        {
+            return;
+        }
+
+        var allergy = new Dictionary<MongoId, AllergyPerkEffectParameters>();
+        foreach (string id in selected)
+        {
+            if (!_allergyPerks.TryGetValue(id, out var definition) || definition.Items.Length == 0)
+            {
+                continue;
+            }
+
+            var shuffled = definition.Items.OrderBy(_ => Random.Shared.Next()).ToArray();
+            int count = definition.RandomSlotCount > 0
+                ? Math.Min(definition.RandomSlotCount, shuffled.Length) : shuffled.Length;
+            allergy[new MongoId(id)] = new AllergyPerkEffectParameters
+            {
+                TargetItems = shuffled.Take(count).Select(item => new MongoId(item)).ToList()
+            };
+        }
+
+        pmc.SeasonalPerks = selected.Select(id => new MongoId(id)).ToList();
+        pmc.SeasonalPerkEffectParameters = allergy.Count > 0
+            ? new SeasonalPerkEffectParameters { Allergy = allergy }
+            : new SeasonalPerkEffectParameters();
+        try
+        {
+            await saveServer.SaveProfileAsync(seasonalId);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            SeasonalStartup.Logger.Warning($"Could not save seasonal perks to the profile ({error.GetType().Name}).");
+        }
+    }
+
     private static void WriteLink(SeasonalLink link)
     {
         string path = Path.Combine(Folder, link.Owner + ".json");
@@ -221,3 +320,4 @@ public sealed class SeasonalSaves(SaveServer saveServer, HashUtil hashUtil, Http
 }
 
 internal sealed record SeasonalLink(string Owner, string Seasonal, string[] Perks);
+internal sealed record AllergyDefinition(int RandomSlotCount, string[] Items);

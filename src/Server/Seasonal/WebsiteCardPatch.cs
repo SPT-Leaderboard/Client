@@ -33,6 +33,15 @@ internal static class WebsiteCardPatch
 
         var link = SeasonalStartup.Saves.ForSession(sessionId);
         var player = FindPlayer(feed, link, sessionId);
+        if (link != null && link.Perks.Length > 0)
+        {
+            var linkedSeasonalId = new MongoId(link.Seasonal);
+            if (SeasonalStartup.Saves.HasProfile(linkedSeasonalId))
+            {
+                await SeasonalStartup.Saves.ApplyPerksAsync(linkedSeasonalId, link.Perks);
+            }
+        }
+
         if (player != null && link != null)
         {
             var seasonalId = new MongoId(link.Seasonal);

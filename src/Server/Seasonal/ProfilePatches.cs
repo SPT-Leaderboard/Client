@@ -164,7 +164,9 @@ internal static class CreationGuard
             if (!SeasonalStartup.Saves.IsWiped(sessionId))
             {
                 SeasonalStartup.Saves.SavePerks(sessionId, perks);
+                await SeasonalStartup.Saves.ApplyPerksAsync(sessionId, perks);
                 SeasonalStartup.Logger.Info($"Seasonal character created with {perks.Length} selected perks.");
+                await SeasonalStartup.Wallet.SavePerksAsync(sessionId, perks);
             }
 
             return result;
