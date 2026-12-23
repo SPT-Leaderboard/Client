@@ -107,7 +107,7 @@ internal static class LauncherProfilesPatch
     private static void Postfix(List<MiniProfile> __result)
     {
         __result.RemoveAll(profile => profile.ProfileId is { Length: 24 } id
-            && SeasonalStartup.Saves.IsSeasonal(new MongoId(id)));
+            && (SeasonalStartup.Saves.IsSeasonal(new MongoId(id)) || SeasonalStartup.Saves.IsOrphaned(new MongoId(id))));
     }
 }
 

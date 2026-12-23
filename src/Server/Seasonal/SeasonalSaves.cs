@@ -13,6 +13,7 @@ public sealed class SeasonalSaves(SaveServer saveServer, HashUtil hashUtil, Http
     SeasonalModifiers modifiers)
 {
     private static readonly string Folder = Path.Combine("user", "seasonal-characters");
+    private const string UsernamePrefix = "Seasonal_";
     private readonly SemaphoreSlim _linkLock = new(1);
     private readonly ConcurrentDictionary<MongoId, SeasonalLink> _byOwner = new();
     private readonly ConcurrentDictionary<MongoId, SeasonalLink> _bySeasonal = new();
@@ -52,6 +53,15 @@ public sealed class SeasonalSaves(SaveServer saveServer, HashUtil hashUtil, Http
         return _bySeasonal.ContainsKey(id);
     }
 
+    /// <summary>
+    /// A seasonal save whose link file was deleted. Its owner is unknown, so it only stays hidden.
+    /// </summary>
+    internal bool IsOrphaned(MongoId id)
+    {
+        return !IsSeasonal(id) && HasProfile(id)
+            && saveServer.GetProfile(id).ProfileInfo?.Username == UsernamePrefix + id;
+    }
+
     internal bool HasProfile(MongoId id)
     {
         return !id.IsEmpty && saveServer.ProfileExists(id);
@@ -81,7 +91,7 @@ public sealed class SeasonalSaves(SaveServer saveServer, HashUtil hashUtil, Http
 
         var owner = new MongoId(link.Owner);
         return !saveServer.GetProfiles().Values.Any(profile =>
-            profile.ProfileInfo?.ProfileId != owner && profile.ProfileInfo?.ProfileId != id
+            profile.ProfileInfo?.ProfileId is { } other && other != owner && other != id && !IsOrphaned(other)
             && string.Equals(profile.CharacterData?.PmcData?.Info?.LowerNickname, nickname,
                 StringComparison.OrdinalIgnoreCase));
     }
@@ -154,7 +164,7 @@ public sealed class SeasonalSaves(SaveServer saveServer, HashUtil hashUtil, Http
                     ProfileId = seasonalId,
                     ScavengerId = new MongoId(),
                     Aid = hashUtil.GenerateAccountId(),
-                    Username = "Seasonal_" + link.Seasonal,
+                    Username = UsernamePrefix + link.Seasonal,
                     Edition = original?.Edition ?? throw new InvalidDataException("The PvE save has no edition."),
                     IsWiped = true
                 });
