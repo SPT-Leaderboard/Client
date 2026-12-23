@@ -25,6 +25,7 @@ internal sealed class WebsiteBoardPatch : ModulePatch
     private const float FallbackRowHeight = 46f;
     private const float RowGap = 2f;
     private static Scrollbar? _hiddenNativeScrollbar;
+    private static int? _ownPlace;
     private static readonly List<(TMP_Text Label, string Original, string Replacement)> HeaderLabels = [];
 
     protected override MethodBase GetTargetMethod()
@@ -46,6 +47,7 @@ internal sealed class WebsiteBoardPatch : ModulePatch
         }
 
         HeaderLabels.Clear();
+        _ownPlace = null;
         if (_hiddenNativeScrollbar != null)
         {
             _hiddenNativeScrollbar.gameObject.SetActive(true);
@@ -120,6 +122,11 @@ internal sealed class WebsiteBoardPatch : ModulePatch
             status.text = "No ranked players in the current SPTLB season.";
             yield break;
         }
+
+        // Nicknames are not unique on the website, so match the profile ID only.
+        _ownPlace = rows.FirstOrDefault(row =>
+            string.Equals(row.ProfileId, sessionId, StringComparison.OrdinalIgnoreCase))?.Place;
+        ShowOwnPlace(tab);
 
         if (template == null)
         {
@@ -286,6 +293,14 @@ internal sealed class WebsiteBoardPatch : ModulePatch
                 || string.Equals(label.text?.Trim(), english, StringComparison.OrdinalIgnoreCase)));
     }
 
+    internal static void ShowOwnPlace(SeasonsLeaderboardTab tab)
+    {
+        if (_ownPlace is int place && tab._placeLabel != null)
+        {
+            ReplaceLabel(tab._placeLabel, place.ToString());
+        }
+    }
+
     private static void ReplaceLabel(TMP_Text label, string text)
     {
         HeaderLabels.Add((label, label.text, text));
@@ -328,6 +343,8 @@ internal sealed class WebsiteBoardPendingPatch : ModulePatch
             && standings.Find("Scroll viewport") != null)
         {
             __instance._pendingPanel.SetActive(false);
+            // EFT resets the label if its own request finishes after the website one.
+            WebsiteBoardPatch.ShowOwnPlace(__instance);
         }
     }
 }
