@@ -21,9 +21,8 @@ public class InboxUtils(
     {
         try
         {
-            UriBuilder uri = new UriBuilder("https://sptlb.katrinfoxvr.com")
+            UriBuilder uri = new UriBuilder(WebsiteConfig.Site + "/api/main/inbox/checkInbox.php")
             {
-                Path = "/api/main/inbox/checkInbox.php",
                 Query = $"sessionId={sessionId}",
             };
 

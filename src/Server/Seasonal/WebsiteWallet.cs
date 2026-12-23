@@ -16,7 +16,7 @@ namespace SPTLeaderboard.Server.Seasonal;
 public sealed class WebsiteWallet(TarcoinStoreService shop, HttpResponseUtil response, SaveServer saves,
     WalletCredentials credentials)
 {
-    private const string Endpoint = "https://sptlb.katrinfoxvr.com/api/main/client/seasonal_wallet.php";
+    private static string Endpoint => WebsiteConfig.Site + "/api/main/client/seasonal_wallet.php";
     private readonly HttpClient _http = new(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false })
     {
         Timeout = TimeSpan.FromSeconds(2),

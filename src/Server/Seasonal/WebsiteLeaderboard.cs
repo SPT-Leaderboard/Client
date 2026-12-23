@@ -6,7 +6,7 @@ namespace SPTLeaderboard.Server.Seasonal;
 [Injectable(InjectionType.Singleton)]
 public sealed class WebsiteLeaderboard
 {
-    internal const string DefaultEndpoint = "https://sptlb.katrinfoxvr.com/api/main/client/tarkov_leaderboard.php";
+    internal static string DefaultEndpoint => WebsiteConfig.Site + "/api/main/client/tarkov_leaderboard.php";
     private readonly HttpClient _http = new(new HttpClientHandler { AllowAutoRedirect = false })
     {
         Timeout = TimeSpan.FromSeconds(2),
