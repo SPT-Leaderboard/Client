@@ -21,6 +21,9 @@ using UnityEngine;
 namespace SPTLeaderboard
 {
     [BepInIncompatibility("com.seasonalcharacters.client")]
+    [BepInIncompatibility("com.homelessginger.seasonalcharacter")]
+    [BepInIncompatibility("com.mybutthasarash.menubypass")]
+    [BepInIncompatibility("com.desze.uicleanup")]
     [BepInPlugin("harmonyzt.SPTLeaderboard", "SPTLeaderboard.Client", "5.2.0")]
     public class LeaderboardPlugin : BasePlugin
     {
