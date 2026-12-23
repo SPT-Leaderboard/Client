@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace SPTLeaderboard.Server.Seasonal;
 
 /// <summary>
-/// Contents of the letters sent by modifiers, editable in seasonal-mail.json beside the server DLL.
+/// Contents of the letters sent by modifiers, embedded in the server DLL from seasonal-mail.json.
 /// </summary>
 internal sealed record SeasonalMail(Dictionary<string, SeasonalLetter> Letters)
 {
@@ -11,20 +11,12 @@ internal sealed record SeasonalMail(Dictionary<string, SeasonalLetter> Letters)
 
     internal static SeasonalMail Load()
     {
-        var assembly = typeof(SeasonalMail).Assembly;
-        var folder = Path.GetDirectoryName(assembly.Location) ?? Path.Combine("user", "mods", "SPT-Leaderboard");
-        var path = Path.Combine(folder, FileName);
-        if (!File.Exists(path))
-        {
-            using var source = assembly.GetManifestResourceStream(FileName)!;
-            using var target = File.Create(path);
-            source.CopyTo(target);
-        }
+        using var source = typeof(SeasonalMail).Assembly.GetManifestResourceStream(FileName)!;
 
-        return JsonSerializer.Deserialize<SeasonalMail>(File.ReadAllText(path), JsonSerializerOptions.Web)
+        return JsonSerializer.Deserialize<SeasonalMail>(source, JsonSerializerOptions.Web)
             is { Letters: not null } mail
             ? mail
-            : throw new InvalidDataException($"SPTLB: expected letters in {path}");
+            : throw new InvalidDataException($"SPTLB: expected letters in {FileName}");
     }
 }
 
