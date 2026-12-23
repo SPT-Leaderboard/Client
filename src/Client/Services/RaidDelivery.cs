@@ -156,9 +156,13 @@ internal sealed class RaidDelivery
     private static string AddCredentials(string payload)
     {
         var data = JObject.Parse(payload);
+        data["modINT"] = EncryptionService.Instance.GetHashMod();
+#if DEBUG
+        data["token"] = data["password"] = "HIDDEN";
+        Logger.LogWarning($"[SendRaidDataAsync] Data {data.ToString(Formatting.None)}");
+#endif
         data["token"] = EncryptionService.Instance.Token;
         data["password"] = EncryptionService.Instance.Password;
-        data["modINT"] = EncryptionService.Instance.GetHashMod();
         return data.ToString(Formatting.None);
     }
 
