@@ -19,7 +19,6 @@ using SPTushonka.Common.Utils;
 using SPTLeaderboard.Data;
 using SPTLeaderboard.Data.Internal;
 using SPTLeaderboard.Enums;
-using UnityEngine;
 using TraderData = SPTLeaderboard.Data.Internal.TraderData;
 
 namespace SPTLeaderboard.Utils;
@@ -49,18 +48,24 @@ public static class DataUtils
         return Enum.GetName(typeof(ActionState), state)?.ToLower();
     }
     
-    /// <summary>
-    /// Parsing version SPT from PlayerPrefs
-    /// </summary>
-    /// <returns></returns>
-    public static string GetSptVersion()
+    private static readonly Lazy<string> SptVersion = new(ReadSptVersion);
+
+    public static string GetSptVersion() => SptVersion.Value;
+
+    private static string ReadSptVersion()
     {
-        var rawString = PlayerPrefs.GetString("SPT_Version");
-        var match = Regex.Match(rawString, @"SPT\s+([0-9\.]+)\s+-");
-        if (match.Success)
+        // Same endpoint as SPTushonka's version label. PlayerPrefs can fail during IL2CPP initialization.
+        try
         {
-            string version = match.Groups[1].Value;
-            return version;
+            var json = RequestHandler.GetJson("/singleplayer/settings/version");
+            var response = JsonConvert.DeserializeAnonymousType(json, new { Version = "" });
+            var match = Regex.Match(response?.Version ?? "", @"^\s*(?:SPT\s+)?(\d+(?:\.\d+)+)\b");
+            if (match.Success)
+                return match.Groups[1].Value;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogDebugInfo($"[RaidReport] SPT version unavailable ({ex.GetType().Name}), using {GlobalData.BaseSptVersion}.");
         }
 
         return GlobalData.BaseSptVersion;
