@@ -15,7 +15,7 @@ namespace SPTLeaderboard.Server
         public SemanticVersioning.Range SptVersion { get; init; } = new("~5.0.0");
 
         public bool HasPrepatcher { get; init; } = false;
-        public List<string>? Incompatibilities { get; init; } = ["com.seasonalcharacters.server"];
+        public List<string>? Incompatibilities { get; init; } = ["com.seasonalcharacters.server", "com.homelessginger.seasonalcharacter"];
         public Dictionary<string, SemanticVersioning.Range>? ModDependencies { get; init; }
         public string? Url { get; init; } = WebsiteConfig.DefaultBaseUrl;
         public string License { get; init; } = "MPL 2.0";

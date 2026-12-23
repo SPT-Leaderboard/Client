@@ -36,6 +36,11 @@
       <Reference Include="$(SptRuntimeDir)\SemanticVersioning.dll" Private="false" />
     </ItemGroup>
 
+    <ItemGroup>
+        <Content Remove="Seasonal\seasonal-mail.json" />
+        <EmbeddedResource Include="Seasonal\seasonal-mail.json" LogicalName="seasonal-mail.json" />
+    </ItemGroup>
+
     <Target Name="CopyServerDll" AfterTargets="Build">
         <ItemGroup>
             <OutputDLL Include="$(TargetDir)$(TargetFileName)" />

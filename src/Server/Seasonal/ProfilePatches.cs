@@ -166,7 +166,7 @@ internal static class CreationGuard
                 SeasonalStartup.Saves.SavePerks(sessionId, perks);
                 await SeasonalStartup.Saves.ApplyPerksAsync(sessionId, perks);
                 SeasonalStartup.Logger.Info($"Seasonal character created with {perks.Length} selected perks.");
-                await SeasonalStartup.Wallet.SavePerksAsync(sessionId, perks);
+                SeasonalStartup.Perks.Send();
             }
 
             return result;

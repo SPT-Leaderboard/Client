@@ -6,20 +6,27 @@ using SPTarkov.Server.Core.DI;
 namespace SPTLeaderboard.Server.Seasonal;
 
 [Injectable(InjectionType.Singleton, OnLoadOrder.PostLoad)]
-public sealed class SeasonalStartup(SeasonalSaves saves, WebsiteSeasonCards cards, WebsiteWallet wallet, SeasonalCheckout checkout, ISptLogger<SeasonalStartup> logger) : IOnLoad
+public sealed class SeasonalStartup(SeasonalSaves saves, WebsiteSeasonCards cards, WebsiteWallet wallet, SeasonalCheckout checkout,
+    SeasonalModifiers modifiers, SeasonalHideout hideout, PerkDelivery perks, ISptLogger<SeasonalStartup> logger) : IOnLoad
 {
     internal static SeasonalCheckout Checkout { get; private set; } = null!;
     internal static WebsiteWallet Wallet { get; private set; } = null!;
     internal static WebsiteSeasonCards Cards { get; private set; } = null!;
     internal static SeasonalSaves Saves { get; private set; } = null!;
+    internal static SeasonalModifiers Modifiers { get; private set; } = null!;
+    internal static SeasonalHideout Hideout { get; private set; } = null!;
+    internal static PerkDelivery Perks { get; private set; } = null!;
     internal static ISptLogger<SeasonalStartup> Logger { get; private set; } = null!;
 
-    public Task OnLoadAsync(CancellationToken cancellationToken)
+    public async Task OnLoadAsync(CancellationToken cancellationToken)
     {
         Saves = saves;
         Cards = cards;
         Wallet = wallet;
         Checkout = checkout;
+        Modifiers = modifiers;
+        Hideout = hideout;
+        Perks = perks;
         Logger = logger;
         saves.Load();
 
@@ -34,8 +41,8 @@ public sealed class SeasonalStartup(SeasonalSaves saves, WebsiteSeasonCards card
             throw;
         }
 
+        await saves.RestoreAsync();
         saves.Enabled = true;
         logger.Info("[SPT Leaderboard] Seasonal profiles ready.");
-        return Task.CompletedTask;
     }
 }

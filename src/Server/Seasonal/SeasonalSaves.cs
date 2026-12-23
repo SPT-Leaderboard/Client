@@ -3,23 +3,20 @@ using System.Text.Json;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Profile;
-using SeasonalPerkEffectParameters = SPTarkov.Server.Core.Models.Eft.Common.Tables.SeasonalPerkEffectParameters;
-using AllergyPerkEffectParameters = SPTarkov.Server.Core.Models.Eft.Common.Tables.AllergyPerkEffectParameters;
 using SPTarkov.Server.Core.Servers;
 using SPTarkov.Server.Core.Utils;
 
 namespace SPTLeaderboard.Server.Seasonal;
 
 [Injectable(InjectionType.Singleton)]
-public sealed class SeasonalSaves(SaveServer saveServer, HashUtil hashUtil, HttpResponseUtil response)
+public sealed class SeasonalSaves(SaveServer saveServer, HashUtil hashUtil, HttpResponseUtil response,
+    SeasonalModifiers modifiers)
 {
     private static readonly string Folder = Path.Combine("user", "seasonal-characters");
     private readonly SemaphoreSlim _linkLock = new(1);
     private readonly ConcurrentDictionary<MongoId, SeasonalLink> _byOwner = new();
     private readonly ConcurrentDictionary<MongoId, SeasonalLink> _bySeasonal = new();
     private readonly ConcurrentDictionary<MongoId, string[]> _pendingPerks = new();
-    private readonly HashSet<string> _validPerks = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, AllergyDefinition> _allergyPerks = new(StringComparer.Ordinal);
 
     internal bool Enabled { get; set; }
 
@@ -42,58 +39,6 @@ public sealed class SeasonalSaves(SaveServer saveServer, HashUtil hashUtil, Http
         if (_byOwner.Keys.Any(_bySeasonal.ContainsKey))
         {
             throw new InvalidDataException("A seasonal save cannot own another seasonal save.");
-        }
-
-        using var catalog = JsonDocument.Parse(File.ReadAllText("SPT_Data/database/season/perks.json"));
-        foreach (string group in new[] { "common", "personal" })
-        {
-            foreach (var perk in catalog.RootElement.GetProperty(group).EnumerateArray())
-            {
-                string? id = perk.GetProperty("id").GetString();
-                if (id != null)
-                {
-                    _validPerks.Add(id);
-                    ReadAllergyDefinition(id, perk);
-                }
-            }
-        }
-    }
-
-    private void ReadAllergyDefinition(string id, JsonElement perk)
-    {
-        if (!perk.TryGetProperty("effects", out var effects) || effects.ValueKind != JsonValueKind.Array)
-        {
-            return;
-        }
-
-        foreach (var effect in effects.EnumerateArray())
-        {
-            if (effect.ValueKind != JsonValueKind.Object
-                || !effect.TryGetProperty("effectId", out var effectId)
-                || effectId.GetString() != "allergy")
-            {
-                continue;
-            }
-
-            int slots = effect.TryGetProperty("randomSlotCount", out var slotElement)
-                && slotElement.TryGetInt32(out int value) ? value : 0;
-            var items = new List<string>();
-            if (effect.TryGetProperty("itemFilter", out var filter)
-                && filter.TryGetProperty("include", out var include) && include.ValueKind == JsonValueKind.Array)
-            {
-                foreach (var rule in include.EnumerateArray())
-                {
-                    if (rule.ValueKind == JsonValueKind.Object
-                        && rule.TryGetProperty("field", out var field) && field.GetString() == "_tpl"
-                        && rule.TryGetProperty("value", out var itemValue)
-                        && itemValue.GetString() is { Length: 24 } tpl)
-                    {
-                        items.Add(tpl);
-                    }
-                }
-            }
-
-            _allergyPerks[id] = new AllergyDefinition(slots, items.Distinct(StringComparer.Ordinal).ToArray());
         }
     }
 
@@ -231,12 +176,24 @@ public sealed class SeasonalSaves(SaveServer saveServer, HashUtil hashUtil, Http
     internal bool PrepareCreation(MongoId id, string[]? ids)
     {
         if (!Enabled || !IsSeasonal(id) || !HasProfile(id) || !IsWiped(id)
-            || ids == null || ids.Length > _validPerks.Count || ids.Any(id => !_validPerks.Contains(id)))
+            || ids == null || !ids.All(modifiers.IsSelectable))
         {
             return false;
         }
 
-        _pendingPerks[id] = ids.Distinct(StringComparer.Ordinal).ToArray();
+        var selected = ids.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        try
+        {
+            // On disk before the character exists, so a crash during creation does not lose the selection.
+            UpdateLink(_bySeasonal[id] with { Prepared = selected });
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            SeasonalStartup.Logger.Warning($"Could not save the selected seasonal perks ({error.GetType().Name}).");
+            return false;
+        }
+
+        _pendingPerks[id] = selected;
         return true;
     }
 
@@ -247,67 +204,126 @@ public sealed class SeasonalSaves(SaveServer saveServer, HashUtil hashUtil, Http
 
     internal void SavePerks(MongoId id, string[] ids)
     {
-        var link = _bySeasonal[id] with { Perks = ids };
-        WriteLink(link);
-        _bySeasonal[id] = link;
-        _byOwner[new MongoId(link.Owner)] = link;
+        UpdateLink(_bySeasonal[id] with { Perks = ids, Prepared = null, PerksQueued = false });
+        QueuePerks(id);
     }
 
-    internal async Task ApplyPerksAsync(MongoId seasonalId, string[] ids)
+    private void QueuePerks(MongoId id)
     {
-        if (!IsSeasonal(seasonalId) || !HasProfile(seasonalId) || IsWiped(seasonalId))
-        {
-            return;
-        }
+        var link = _bySeasonal[id];
+        SeasonalStartup.Perks.Enqueue(link.Seasonal, link.Perks, SeasonalStartup.Wallet.SeasonOf(id));
+        UpdateLink(link with { PerksQueued = true });
+    }
 
-        var selected = ids.Distinct(StringComparer.Ordinal).Where(_validPerks.Contains).ToArray();
-        var profile = saveServer.GetProfile(seasonalId);
-        var pmc = profile.CharacterData?.PmcData;
-        if (pmc == null)
-        {
-            return;
-        }
+    internal string PerkListBody(MongoId session)
+    {
+        var link = ForSession(session);
+        bool hasCharacter = link != null && HasProfile(new MongoId(link.Seasonal))
+            && !IsWiped(new MongoId(link.Seasonal));
+        return response.GetBody(modifiers.Available(hasCharacter ? link!.Perks : []));
+    }
 
-        var current = pmc.SeasonalPerks?.Select(perk => perk.ToString()).ToArray() ?? [];
-        bool same = current.Length == selected.Length
-            && current.OrderBy(id => id, StringComparer.OrdinalIgnoreCase)
-                .SequenceEqual(selected.OrderBy(id => id, StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
-        bool needsAllergy = selected.Any(_allergyPerks.ContainsKey)
-            && pmc.SeasonalPerkEffectParameters?.Allergy is not { Count: > 0 };
-        if (same && !needsAllergy)
+    /// <summary>
+    /// Brings characters made by older versions up to date and finishes work interrupted by a restart.
+    /// </summary>
+    internal async Task RestoreAsync()
+    {
+        foreach (var id in _bySeasonal.Keys)
         {
-            return;
-        }
-
-        var allergy = new Dictionary<MongoId, AllergyPerkEffectParameters>();
-        foreach (string id in selected)
-        {
-            if (!_allergyPerks.TryGetValue(id, out var definition) || definition.Items.Length == 0)
+            if (!HasProfile(id) || IsWiped(id))
             {
                 continue;
             }
 
-            var shuffled = definition.Items.OrderBy(_ => Random.Shared.Next()).ToArray();
-            int count = definition.RandomSlotCount > 0
-                ? Math.Min(definition.RandomSlotCount, shuffled.Length) : shuffled.Length;
-            allergy[new MongoId(id)] = new AllergyPerkEffectParameters
+            try
             {
-                TargetItems = shuffled.Take(count).Select(item => new MongoId(item)).ToList()
-            };
-        }
+                if (_bySeasonal[id].Prepared is { } prepared)
+                {
+                    SavePerks(id, prepared);
+                }
+                else if (_bySeasonal[id] is { PerksQueued: false, Perks.Length: > 0 })
+                {
+                    QueuePerks(id);
+                }
 
-        pmc.SeasonalPerks = selected.Select(id => new MongoId(id)).ToList();
-        pmc.SeasonalPerkEffectParameters = allergy.Count > 0
-            ? new SeasonalPerkEffectParameters { Allergy = allergy }
-            : new SeasonalPerkEffectParameters();
+                if (!SeasonalModifiers.IsMigrated(saveServer.GetProfile(id)))
+                {
+                    BackUp(id);
+                }
+
+                await ApplyPerksAsync(id, _bySeasonal[id].Perks);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                SeasonalStartup.Logger.Warning($"Could not update seasonal character {id} ({error.GetType().Name}).");
+            }
+        }
+    }
+
+    private static void BackUp(MongoId id)
+    {
+        string source = Path.Combine("user", "profiles", id + ".json");
+        string target = Path.Combine(Folder, "backups", id + ".json");
+        if (File.Exists(source))
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(source, target, overwrite: true);
+        }
+    }
+
+    internal async Task SendDueMailAsync()
+    {
+        await _linkLock.WaitAsync();
+        try
+        {
+            foreach (var id in _bySeasonal.Keys)
+            {
+                if (HasProfile(id) && !IsWiped(id) && modifiers.SendDueMail(id, saveServer.GetProfile(id)))
+                {
+                    await SaveProfileAsync(id);
+                }
+            }
+        }
+        finally
+        {
+            _linkLock.Release();
+        }
+    }
+
+    internal async Task ApplyPerksAsync(MongoId seasonalId, string[] ids)
+    {
+        await _linkLock.WaitAsync();
+        try
+        {
+            if (IsSeasonal(seasonalId) && HasProfile(seasonalId) && !IsWiped(seasonalId)
+                && modifiers.Apply(seasonalId, saveServer.GetProfile(seasonalId), ids))
+            {
+                await SaveProfileAsync(seasonalId);
+            }
+        }
+        finally
+        {
+            _linkLock.Release();
+        }
+    }
+
+    private async Task SaveProfileAsync(MongoId seasonalId)
+    {
         try
         {
             await saveServer.SaveProfileAsync(seasonalId);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            SeasonalStartup.Logger.Warning($"Could not save seasonal perks to the profile ({error.GetType().Name}).");
+            SeasonalStartup.Logger.Warning($"Could not save the seasonal profile ({error.GetType().Name}).");
         }
+    }
+
+    private void UpdateLink(SeasonalLink link)
+    {
+        WriteLink(link);
+        _bySeasonal[new MongoId(link.Seasonal)] = link;
+        _byOwner[new MongoId(link.Owner)] = link;
     }
 
     private static void WriteLink(SeasonalLink link)
@@ -319,5 +335,7 @@ public sealed class SeasonalSaves(SaveServer saveServer, HashUtil hashUtil, Http
     }
 }
 
-internal sealed record SeasonalLink(string Owner, string Seasonal, string[] Perks);
-internal sealed record AllergyDefinition(int RandomSlotCount, string[] Items);
+/// <param name="Prepared">Selection of a character that is still being created.</param>
+/// <param name="PerksQueued">Whether <paramref name="Perks"/> was handed to the delivery queue.</param>
+internal sealed record SeasonalLink(string Owner, string Seasonal, string[] Perks, string[]? Prepared = null,
+    bool PerksQueued = false);

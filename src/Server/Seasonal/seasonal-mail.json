@@ -1,0 +1,23 @@
+{
+  "_comment": "The game only stores the template IDs. The letters below are NOT from the Live server: text and items were written by homelessginger for the Seasonal Character mod (MIT).",
+  "letters": {
+    "69ce6b95603956f0c0030557": {
+      "name": "Street Tax",
+      "text": "Some local Scavs left this for you. They say it's for keeping the peace.",
+      "once": false,
+      "items": {
+        "5449016a4bdc2d6f028b456f": 150000,
+        "5696686a4bdc2da3298b456a": 1000,
+        "569668774bdc2da2298b4568": 1000
+      }
+    },
+    "69ce6921603956f0c003054c": {
+      "name": "Kappa Protocol",
+      "text": "Kappa Protocol: your secure container is attached. Don't lose it.",
+      "once": true,
+      "items": {
+        "5c093ca986f7740a1867ab12": 1
+      }
+    }
+  }
+}

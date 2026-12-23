@@ -63,7 +63,7 @@ internal static class RaidReply
             {
                 return root.TryGetProperty("success", out var success) && success.ValueKind == JsonValueKind.True
                     && string.Equals(Text(root, "raid_id"), record.Id, StringComparison.OrdinalIgnoreCase)
-                    && status is "saved" or "already_processed";
+                    && status is "saved" or "duplicate";
             }
 
             // The current API does not know raid_id and names the player instead.
