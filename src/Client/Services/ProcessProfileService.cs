@@ -396,11 +396,11 @@ namespace SPTLeaderboard.Services
             Dictionary<string, Dictionary<string, WeaponInfo>> processedStatTrackData =
                 new Dictionary<string, Dictionary<string, WeaponInfo>>();
 
-            if (!Settings.Instance.EnableModSupport.Value && !statTrackIsUsed)
+            if (!Settings.Instance.EnableModSupport.Value || !statTrackIsUsed)
             {
                 Logger.LogInfo(
                     $"StatTrack process data skip. StatTrack Find? : {statTrackIsUsed} | Enabled Mod Support? : {Settings.Instance.EnableModSupport.Value}");
-                return (statTrackIsUsed, null);
+                return (false, null);
             }
 
             Logger.LogInfo($"StatTrack processing started. Loaded: {statTrackIsUsed}, ProfileId: {profileId}");
