@@ -21,16 +21,22 @@
         <Reference Include="$(InteropDir)\PlayerEnums.dll" Private="false" />
         <Reference Include="$(InteropDir)\Il2CppSystem.Core.dll;$(InteropDir)\Il2CppSystem.dll;$(InteropDir)\Diz.Binding.dll" Private="false" />
         <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+        <PackageReference Include="ILRepack" Version="2.0.44" PrivateAssets="all" ExcludeAssets="all" GeneratePathProperty="true" />
         <Reference Include="$(BepInExDir)\core\0Harmony.dll;$(BepInExDir)\core\BepInEx.Core.dll;$(BepInExDir)\core\BepInEx.Unity.IL2CPP.dll;$(BepInExDir)\core\Il2CppInterop.Runtime.dll;$(BepInExDir)\core\SemanticVersioning.dll" Private="false" />
         <Reference Include="$(SptPluginsDir)\SPTushonka.Common.dll;$(SptPluginsDir)\SPTushonka.Reflection.dll" Private="false" />
         <Reference Include="$(InteropDir)\Assembly-CSharp.dll;$(InteropDir)\Assembly-CSharp-firstpass.dll;$(InteropDir)\Il2Cppmscorlib.dll;$(InteropDir)\CommonExtensions.dll;$(InteropDir)\Comfort.dll;$(InteropDir)\Comfort.Unity.dll;$(InteropDir)\BitPacking.dll;$(InteropDir)\BSG.GameSettings.dll;$(InteropDir)\Sirenix.Serialization.dll" Private="false" />
         <Reference Include="$(InteropDir)\Unity.TextMeshPro.dll;$(InteropDir)\UnityEngine.CoreModule.dll;$(InteropDir)\UnityEngine.ImageConversionModule.dll;$(InteropDir)\UnityEngine.IMGUIModule.dll;$(InteropDir)\UnityEngine.InputLegacyModule.dll;$(InteropDir)\UnityEngine.TextRenderingModule.dll;$(InteropDir)\UnityEngine.UI.dll;$(InteropDir)\UnityEngine.UIModule.dll" Private="false" />
     </ItemGroup>
     <Target Name="StagePlugin" AfterTargets="Build">
+        <!-- A separate Newtonsoft.Json.dll replaces the game's interop assembly of the same name for other plugins, such as Fika. -->
         <ItemGroup>
-            <PluginFile Include="$(TargetPath)" />
-            <PluginFile Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.NuGetPackageId)' == 'Newtonsoft.Json'" />
+            <JsonLibrary Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.NuGetPackageId)' == 'Newtonsoft.Json' and '%(Extension)' == '.dll'" />
+            <PluginFile Include="$(ProjectDir)$(IntermediateOutputPath)merged\$(TargetFileName)" />
+            <StaleJsonLibrary Include="$(MSBuildProjectDirectory)\..\..\BuildScripts\Build\$(ClientPluginDir)\Newtonsoft.Json.dll" />
+            <StaleJsonLibrary Condition="'$(InstallToGame)' == 'true'" Include="$(TarkovDir)\$(ClientPluginDir)\Newtonsoft.Json.dll" />
         </ItemGroup>
+        <Exec Command="&quot;$(PkgILRepack)\tools\ILRepack.exe&quot; /internalize /ndebug /lib:&quot;$(NetCoreTargetingPackRoot)\Microsoft.NETCore.App.Ref\$(BundledNETCoreAppPackageVersion)\ref\net10.0&quot; /lib:&quot;$(BepInExDir)\core&quot; /lib:&quot;$(InteropDir)&quot; /lib:&quot;$(SptPluginsDir)&quot; /out:&quot;@(PluginFile)&quot; &quot;$(TargetPath)&quot; &quot;@(JsonLibrary)&quot;" StandardOutputImportance="low" />
+        <Delete Files="@(StaleJsonLibrary)" />
         <Copy SourceFiles="@(PluginFile)" DestinationFolder="$(MSBuildProjectDirectory)\..\..\BuildScripts\Build\$(ClientPluginDir)" />
         <Copy Condition="'$(InstallToGame)' == 'true'" SourceFiles="@(PluginFile)" DestinationFolder="$(TarkovDir)\$(ClientPluginDir)" />
     </Target>
