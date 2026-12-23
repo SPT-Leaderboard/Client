@@ -285,6 +285,9 @@ public static class DataUtils
             "sandbox" => "Ground Zero - Low",
             "sandbox_high" => "Ground Zero - High",
             "labyrinth" => "The Labyrinth",
+            "terminal" => "Terminal",
+            "Sandbox_start" => "Tutorial",
+            "boreas" => "Icebreaker",
             _ => "UNKNOWN"
         };
     }
