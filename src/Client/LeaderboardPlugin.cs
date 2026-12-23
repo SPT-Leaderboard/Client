@@ -23,7 +23,7 @@ namespace SPTLeaderboard
     [BepInIncompatibility("com.seasonalcharacters.client")]
     [BepInIncompatibility("com.homelessginger.seasonalcharacter")]
     [BepInIncompatibility("com.desze.uicleanup")]
-    [BepInPlugin("harmonyzt.SPTLeaderboard", "SPTLeaderboard.Client", "5.2.0")]
+    [BepInPlugin("harmonyzt.SPTLeaderboard", "SPTLeaderboard.Client", "5.2.1")]
     public class LeaderboardPlugin : BasePlugin
     {
         public static LeaderboardPlugin Instance { get; private set; }
