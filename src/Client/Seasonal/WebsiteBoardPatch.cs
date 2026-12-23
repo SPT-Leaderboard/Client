@@ -308,7 +308,7 @@ internal sealed class WebsiteBoardPatch : ModulePatch
     {
         if (IsPublicProfileId(id))
         {
-            Application.OpenURL("https://sptlb.katrinfoxvr.com/#id=" + id);
+            Application.OpenURL(Configuration.Settings.Instance.PhpEndpoint.Value.TrimEnd('/') + "/#id=" + id);
         }
     }
 }

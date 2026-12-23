@@ -10,7 +10,8 @@ namespace SPTLeaderboard.Seasonal;
 
 internal static class WebsiteStandingsLoader
 {
-    private const string FeedUrl = "https://sptlb.katrinfoxvr.com/api/main/client/tarkov_leaderboard.php";
+    private static string FeedUrl =>
+        $"{Configuration.Settings.Instance.PhpEndpoint.Value}{Configuration.Settings.Instance.PhpPath.Value}client/tarkov_leaderboard.php";
 
     private static readonly HttpClient PublicFeed = new(new HttpClientHandler
     {
