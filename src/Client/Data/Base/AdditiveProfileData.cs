@@ -8,6 +8,9 @@ namespace SPTLeaderboard.Data.Base
     {
         #region BaseData
         
+        [JsonProperty("raid_id")]
+        public string RaidId { get; set; } = baseData.RaidId;
+
         [JsonProperty("accountType")]
         public string AccountType { get; set; } = baseData.AccountType;
 
@@ -188,6 +191,7 @@ namespace SPTLeaderboard.Data.Base
         {
             return new AdditiveProfileData(new BaseData
             {
+                RaidId = original.RaidId,
                 AccountType = original.AccountType,
                 Health = original.Health,
                 Id = original.Id,

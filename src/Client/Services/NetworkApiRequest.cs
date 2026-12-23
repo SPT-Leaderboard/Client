@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -25,10 +24,6 @@ namespace SPTLeaderboard.Services
             DefaultRequestHeaders = { { "X-SPT-Mod", "SPTLeaderboard" } }
         };
 
-        private static readonly Dictionary<string, DateTime> SentReports = new();
-        private static readonly object ReportLock = new();
-        private static readonly TimeSpan ReportDeduplicationWindow = TimeSpan.FromSeconds(120);
-
         private readonly CancellationTokenSource _destroyCancellation = new();
         private string _url;
         private string _jsonBody;
@@ -36,7 +31,6 @@ namespace SPTLeaderboard.Services
         private int _maxRetries = 2;
         private bool _started;
 
-        internal Action OnSkipped;
         public Action<string, long> OnSuccess;
         public Action<string, long> OnFail;
 
@@ -74,7 +68,6 @@ namespace SPTLeaderboard.Services
         {
             using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(destroyed, Seasonal.SeasonalSession.Lifetime);
             var cancellationToken = lifetime.Token;
-            bool completed = false;
             try
             {
                 if (!Settings.CanSend)
@@ -89,37 +82,11 @@ namespace SPTLeaderboard.Services
                     return;
                 }
 
-                string reportKey = null;
-                if (_method == HttpMethod.Post && _url == GlobalData.ProfileUrl)
-                {
-                    reportKey = $"{_url}:{await DataUtils.ComputeHashAsync(_jsonBody, cancellationToken)}";
-                    lock (ReportLock)
-                    {
-                        if (SentReports.TryGetValue(reportKey, out DateTime sentAt))
-                        {
-                            if (DateTime.UtcNow - sentAt <= ReportDeduplicationWindow)
-                            {
-                                Logger.LogWarning($"Duplicate data detected for URL {_url}, skipping send");
-                                return;
-                            }
-
-                            SentReports.Remove(reportKey);
-                        }
-                    }
-                }
-
                 var (success, body, code) = await SendWithRetriesAsync(cancellationToken);
                 cancellationToken.ThrowIfCancellationRequested();
                 if (!Settings.CanSend) return;
-                completed = true;
                 if (success)
                 {
-                    if (reportKey != null)
-                    {
-                        lock (ReportLock)
-                            SentReports[reportKey] = DateTime.UtcNow;
-                    }
-
                     OnSuccess?.Invoke(body, code);
                 }
                 else
@@ -138,7 +105,6 @@ namespace SPTLeaderboard.Services
             }
             finally
             {
-                if (!completed) OnSkipped?.Invoke();
                 if (this)
                     Destroy(gameObject);
             }

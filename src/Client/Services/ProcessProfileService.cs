@@ -645,7 +645,7 @@ namespace SPTLeaderboard.Services
         
             Logger.LogDebugWarning($"DATA {profileType} {JsonConvert.SerializeObject(copyDataProfile)}");
 
-            LeaderboardPlugin.SendRaidData(profileData);
+            RaidDelivery.Instance.Enqueue(profileData);
         }
 
         public static ProcessProfileService Create()

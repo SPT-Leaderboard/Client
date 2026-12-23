@@ -5,6 +5,9 @@ namespace SPTLeaderboard.Data.Base
 {
     public class BaseData
     {
+        [JsonProperty("raid_id")]
+        public string RaidId { get; set; }
+
         [JsonProperty("accountType")]
         public string AccountType { get; set; }
 

@@ -3,6 +3,8 @@ using EFT;
 using SPTushonka.Reflection.Patching;
 using SPTLeaderboard.Configuration;
 using SPTLeaderboard.Integrations;
+using SPTLeaderboard.Seasonal;
+using SPTLeaderboard.Services;
 using SPTLeaderboard.Utils;
 using UnityEngine;
 
@@ -18,6 +20,9 @@ namespace SPTLeaderboard.Patches
         [PatchPrefix]
         static bool Prefix(LocalRaidSettings settings)
         {
+            if (SeasonalSession.IsActive)
+                RaidDelivery.Instance.StartRaid(SeasonalSession.GetSessionId(EGameMode.PvpSeason));
+
             if (!Settings.CanSend)
                 return true;
             

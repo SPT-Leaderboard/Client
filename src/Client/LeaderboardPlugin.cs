@@ -45,11 +45,6 @@ namespace SPTLeaderboard
 
         public static ManualLogSource logger;
         
-        private static readonly object RaidDataLock = new();
-        private static bool _isSendingRaidData;
-        private static string _lastSentDataHash;
-        private static DateTime _lastSentDataTime = DateTime.MinValue;
-        private const int HASH_EXPIRY_SECONDS = 120;
         public static bool IsDebugLogsEnabled = false;
         public bool IsPMCSelected = true;
         public bool IsExecutedSuspiciousCommand = false;
@@ -82,6 +77,7 @@ namespace SPTLeaderboard
             IsDebugLogsEnabled = _settings.DebugLogsEnabled.Value;
 #endif
             EncryptionService.Create();
+            RaidDelivery.Create();
             LocalizationService.Create();
             Instance = this;
             ClassInjector.RegisterTypeInIl2Cpp<LeaderboardLoop>();
@@ -186,6 +182,7 @@ namespace SPTLeaderboard
             }
 
             UpdateInRaidHeartbeat();
+            RaidDelivery.Instance.Update();
             HandleKeybind();
 #if DEBUG || BETA
             Tick?.Invoke();
@@ -324,145 +321,6 @@ namespace SPTLeaderboard
             string logJsonBody = JsonConvert.SerializeObject(logData);
             Utils.Logger.LogWarning($"[SendProfileIcon] Data {logJsonBody}");
 #endif
-            request.SetData(jsonBody);
-            request.Send();
-        }
-        
-        /// <summary>
-        /// Sends the raid and profile data to the server.
-        /// </summary>
-        /// <param name="data">An object containing the profile and raid data to be serialized and sent.</param>
-        /// <remarks>
-        /// The method serializes <paramref name="data"/> to JSON and sends it to the server at 
-        /// <see cref="GlobalData.ProfileUrl"/>.
-        /// On success, the <c>OnSuccess</c> callback is triggered; on failure, the <c>OnFail</c> callback is triggered.
-        /// </remarks>
-        public static void SendRaidData(object data)
-        {
-            if (!Settings.CanSend)
-                return;
-
-            _ = SendRaidDataAsync(data, SeasonalSession.Lifetime);
-        }
-        
-        /// <summary>
-        /// Sends the raid and profile data to the server (async version).
-        /// </summary>
-        private static async Task SendRaidDataAsync(object data, CancellationToken cancellationToken)
-        {
-            if (!Settings.CanSend)
-                return;
-
-            // Serialize and compute hash in background thread to avoid blocking main thread
-            string jsonBody;
-            string dataHash;
-            
-            try
-            {
-                (jsonBody, dataHash) = await Task.Run(() =>
-                {
-                    string json = JsonConvert.SerializeObject(data);
-                    string hash = DataUtils.ComputeHash(json);
-                    return (json, hash);
-                }, cancellationToken);
-            }
-            catch (OperationCanceledException)
-            {
-                return;
-            }
-            
-            if (cancellationToken.IsCancellationRequested || !Settings.CanSend)
-                return;
-
-            lock (RaidDataLock)
-            {
-                bool isHashExpired = (DateTime.Now - _lastSentDataTime).TotalSeconds > HASH_EXPIRY_SECONDS;
-                
-                if (_lastSentDataHash == dataHash && !isHashExpired)
-                {
-                    Utils.Logger.LogWarning("SendRaidData: Duplicate data detected, skipping send (same data already sent recently)");
-                    return;
-                }
-                
-                if (_isSendingRaidData)
-                {
-                    Utils.Logger.LogWarning("SendRaidData: Request already in progress, skipping duplicate call");
-                    return;
-                }
-                
-                _isSendingRaidData = true;
-                _lastSentDataHash = dataHash;
-                _lastSentDataTime = DateTime.Now;
-            }
-
-            var request = NetworkApiRequest.Create(GlobalData.ProfileUrl);
-            request.OnSkipped = () =>
-            {
-                lock (RaidDataLock)
-                {
-                    _isSendingRaidData = false;
-                    _lastSentDataHash = null;
-                }
-            };
-
-            request.OnSuccess = (response, code) =>
-            {
-                lock (RaidDataLock)
-                {
-                    _isSendingRaidData = false;
-                    
-                    _lastSentDataTime = DateTime.Now;
-                }
-                
-                Utils.Logger.LogInfo($"[SendRaidDataAsync] OnSuccess {response}");
-
-                if (!Settings.CanSend)
-                    return;
-
-                try
-                {
-                    var responseData = JsonConvert.DeserializeObject<ResponseRaidData>(response.ToString());
-                    
-                    if (responseData.Response == "success")
-                    {
-                        _ = SeasonalSession.RefreshCardsAfterUploadAsync();
-
-                        if (responseData.AddedToBalance > 0 && Settings.Instance.ShowPointsNotification.Value)
-                        {
-                            LocalizationService.Notification(LocalizationService.Instance.GetLocaleCoin(responseData.AddedToBalance));
-                        }
-
-                        if (responseData.BattlePassExp > 0 && Settings.Instance.ShowExperienceNotification.Value)
-                        {
-                            LocalizationService.Notification(LocalizationService.Instance.GetLocaleExperience(responseData.BattlePassExp));
-                        }
-                    }
-                }
-                catch (Exception)
-                {
-                    //
-                }
-            
-            };
-
-            request.OnFail = (error, code) =>
-            {
-                lock (RaidDataLock)
-                {
-                    _isSendingRaidData = false;
-
-                    _lastSentDataHash = null;
-                    _lastSentDataTime = DateTime.MinValue;
-                }
-                
-                if (Settings.CanSend)
-                    ServerErrorHandler.HandleError(error, code);
-            };
-            
-#if DEBUG
-            Utils.Logger.LogWarning($"[SendRaidDataAsync] Data {jsonBody}");
-#endif
-            
             request.SetData(jsonBody);
             request.Send();
         }
