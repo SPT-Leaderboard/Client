@@ -88,6 +88,7 @@ namespace SPTLeaderboard
             new BackendSessionPatch().Enable();
             new CharacterSelectionPatch().Enable();
             new SeasonalRaidMatchingPatch().Enable();
+            new SelectionNoticePatch().Enable();
             new WebsiteBoardPatch().Enable();
             new WebsiteBoardPendingPatch().Enable();
             new OpenMainMenuScreenPatch().Enable();
@@ -176,6 +177,7 @@ namespace SPTLeaderboard
 
         internal void Update()
         {
+            SelectionNoticePatch.Update();
             if (!SeasonalSession.IsActive)
             {
                 return;

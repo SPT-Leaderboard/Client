@@ -75,6 +75,14 @@ namespace SPTLeaderboard.Services
             }
         }
 
+        /// <summary>
+        /// Get text in the current language from a <see cref="LocalizationData"/> dictionary, or in English if it is missing.
+        /// </summary>
+        public string GetLocaleText(Dictionary<string, string> texts)
+        {
+            return texts.TryGetValue(CurrentLanguage(), out var text) ? text : texts["en"];
+        }
+
         public string GetLocaleCoin(int value = 0)
         {
             if (LocalizationData.AddCoin.TryGetValue(CurrentLanguage(), out var textAddCoin))

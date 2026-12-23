@@ -425,6 +425,48 @@ public class LocalizationData
     };
 
 
+    public static Dictionary<string, string> SelectSeasonal = new() //Character selection screen, first 5 launches
+    {
+        { "ch", "请选择 PVP 赛季角色以游玩 SPTLB。此提示仅在前 5 次启动时显示。" },     // Chinese
+        { "cz", "PRO HRANÍ SE SPTLB VYBERTE SEZÓNNÍ PVP POSTAVU. TOTO UPOZORNĚNÍ SE ZOBRAZÍ JEN PŘI PRVNÍCH 5 SPUŠTĚNÍCH." },     // Czech
+        { "en", "SELECT THE SEASONAL PVP CHARACTER TO PLAY WITH SPTLB. THIS WARNING ONLY APPEARS DURING THE FIRST 5 LAUNCHES." },     // English
+        { "fr", "SÉLECTIONNEZ LE PERSONNAGE PVP SAISONNIER POUR JOUER AVEC SPTLB. CET AVERTISSEMENT N'APPARAÎT QU'AUX 5 PREMIERS LANCEMENTS." },     // French
+        { "ge", "WÄHLE DEN SAISONALEN PVP-CHARAKTER, UM MIT SPTLB ZU SPIELEN. DIESE WARNUNG ERSCHEINT NUR BEI DEN ERSTEN 5 STARTS." },     // German
+        { "hu", "AZ SPTLB HASZNÁLATÁHOZ VÁLASZD A SZEZONÁLIS PVP KARAKTERT. EZ A FIGYELMEZTETÉS CSAK AZ ELSŐ 5 INDÍTÁSKOR JELENIK MEG." },     // Hungarian
+        { "it", "SELEZIONA IL PERSONAGGIO PVP STAGIONALE PER GIOCARE CON SPTLB. QUESTO AVVISO APPARE SOLO NEI PRIMI 5 AVVII." },     // Italian
+        { "jp", "SPTLBでプレイするには、PVPシーズンキャラクターを選択してください。この警告は最初の5回の起動時のみ表示されます。" },     // Japanese
+        { "kr", "SPTLB로 플레이하려면 PVP 시즌 캐릭터를 선택하세요. 이 경고는 처음 5회 실행 시에만 표시됩니다." },     // Korean
+        { "pl", "WYBIERZ SEZONOWĄ POSTAĆ PVP, ABY GRAĆ Z SPTLB. TO OSTRZEŻENIE POJAWIA SIĘ TYLKO PRZY PIERWSZYCH 5 URUCHOMIENIACH." },     // Polish
+        { "po", "SELECIONE O PERSONAGEM PVP SAZONAL PARA JOGAR COM O SPTLB. ESTE AVISO SÓ APARECE NAS PRIMEIRAS 5 INICIALIZAÇÕES." },     // Portuguese
+        { "sk", "NA HRANIE SO SPTLB VYBERTE SEZÓNNU PVP POSTAVU. TOTO UPOZORNENIE SA ZOBRAZÍ LEN PRI PRVÝCH 5 SPUSTENIACH." },     // Slovak
+        { "es", "SELECCIONA EL PERSONAJE PVP DE TEMPORADA PARA JUGAR CON SPTLB. ESTE AVISO SOLO APARECE EN LOS PRIMEROS 5 INICIOS." },     // Spanish (ES)
+        { "es-mx", "SELECCIONA EL PERSONAJE PVP DE TEMPORADA PARA JUGAR CON SPTLB. ESTE AVISO SOLO APARECE EN LOS PRIMEROS 5 INICIOS." },     // Spanish (MX)
+        { "tu", "SPTLB İLE OYNAMAK İÇİN SEZONLUK PVP KARAKTERİNİ SEÇİN. BU UYARI YALNIZCA İLK 5 AÇILIŞTA GÖRÜNÜR." },     // Turkish
+        { "ru", "ВЫБЕРИТЕ СЕЗОННОГО PVP-ПЕРСОНАЖА, ЧТОБЫ ИГРАТЬ С SPTLB. ЭТО ПРЕДУПРЕЖДЕНИЕ ПОЯВЛЯЕТСЯ ТОЛЬКО ПРИ ПЕРВЫХ 5 ЗАПУСКАХ." },     // Russian
+        { "ro", "SELECTEAZĂ PERSONAJUL PVP SEZONIER PENTRU A JUCA CU SPTLB. ACEST AVERTISMENT APARE DOAR LA PRIMELE 5 PORNIRI." }     // Romanian
+    };
+
+    public static Dictionary<string, string> SeasonalNeedsPve = new() //Tooltip of the locked seasonal character
+    {
+        { "ch", "无法选择赛季角色。请先创建 PVE 角色。" },     // Chinese
+        { "cz", "SEZÓNNÍ POSTAVU NELZE VYBRAT. NEJPRVE PROSÍM VYTVOŘTE PVE POSTAVU." },     // Czech
+        { "en", "YOU CAN'T SELECT THE SEASONAL CHARACTER. PLEASE CREATE A PVE CHARACTER FIRST." },     // English
+        { "fr", "VOUS NE POUVEZ PAS SÉLECTIONNER LE PERSONNAGE SAISONNIER. VEUILLEZ D'ABORD CRÉER UN PERSONNAGE PVE." },     // French
+        { "ge", "DU KANNST DEN SAISONALEN CHARAKTER NICHT WÄHLEN. BITTE ERSTELLE ZUERST EINEN PVE-CHARAKTER." },     // German
+        { "hu", "NEM VÁLASZTHATOD A SZEZONÁLIS KARAKTERT. KÉRJÜK, ELŐBB HOZZ LÉTRE EGY PVE KARAKTERT." },     // Hungarian
+        { "it", "NON PUOI SELEZIONARE IL PERSONAGGIO STAGIONALE. CREA PRIMA UN PERSONAGGIO PVE." },     // Italian
+        { "jp", "シーズンキャラクターを選択できません。先にPVEキャラクターを作成してください。" },     // Japanese
+        { "kr", "시즌 캐릭터를 선택할 수 없습니다. 먼저 PVE 캐릭터를 생성하세요." },     // Korean
+        { "pl", "NIE MOŻESZ WYBRAĆ POSTACI SEZONOWEJ. NAJPIERW UTWÓRZ POSTAĆ PVE." },     // Polish
+        { "po", "NÃO É POSSÍVEL SELECIONAR O PERSONAGEM SAZONAL. CRIE PRIMEIRO UM PERSONAGEM PVE." },     // Portuguese
+        { "sk", "SEZÓNNU POSTAVU NIE JE MOŽNÉ VYBRAŤ. NAJPRV PROSÍM VYTVORTE PVE POSTAVU." },     // Slovak
+        { "es", "NO PUEDES SELECCIONAR EL PERSONAJE DE TEMPORADA. CREA PRIMERO UN PERSONAJE PVE." },     // Spanish (ES)
+        { "es-mx", "NO PUEDES SELECCIONAR EL PERSONAJE DE TEMPORADA. CREA PRIMERO UN PERSONAJE PVE." },     // Spanish (MX)
+        { "tu", "SEZONLUK KARAKTERİ SEÇEMEZSİNİZ. LÜTFEN ÖNCE BİR PVE KARAKTERİ OLUŞTURUN." },     // Turkish
+        { "ru", "ВЫ НЕ МОЖЕТЕ ВЫБРАТЬ СЕЗОННОГО ПЕРСОНАЖА. ПОЖАЛУЙСТА, СНАЧАЛА СОЗДАЙТЕ PVE-ПЕРСОНАЖА." },     // Russian
+        { "ro", "NU POȚI SELECTA PERSONAJUL SEZONIER. TE RUGĂM SĂ CREEZI MAI ÎNTÂI UN PERSONAJ PVE." }     // Romanian
+    };
+
     // Template for translating
     // public static Dictionary<string, string> TEMPLATE = new Dictionary<string, string>
     // {
