@@ -10,7 +10,7 @@ namespace SPTLeaderboard.Server.Seasonal;
 
 [Injectable(InjectionType.Singleton)]
 public sealed class SeasonalSaves(SaveServer saveServer, HashUtil hashUtil, HttpResponseUtil response,
-    SeasonalModifiers modifiers)
+    SeasonalModifiers modifiers, SeasonalAchievements achievements)
 {
     private static readonly string Folder = Path.Combine("user", "seasonal-characters");
     private const string UsernamePrefix = "Seasonal_";
@@ -281,14 +281,20 @@ public sealed class SeasonalSaves(SaveServer saveServer, HashUtil hashUtil, Http
         }
     }
 
-    internal async Task SendDueMailAsync()
+    internal async Task UpdateCharactersAsync()
     {
         await _linkLock.WaitAsync();
         try
         {
             foreach (var id in _bySeasonal.Keys)
             {
-                if (HasProfile(id) && !IsWiped(id) && modifiers.SendDueMail(id, saveServer.GetProfile(id)))
+                if (!HasProfile(id) || IsWiped(id))
+                {
+                    continue;
+                }
+
+                var profile = saveServer.GetProfile(id);
+                if (modifiers.SendDueMail(id, profile) | achievements.Grant(profile))
                 {
                     await SaveProfileAsync(id);
                 }

@@ -7,7 +7,8 @@ namespace SPTLeaderboard.Server.Seasonal;
 
 [Injectable(InjectionType.Singleton, OnLoadOrder.PostLoad)]
 public sealed class SeasonalStartup(SeasonalSaves saves, WebsiteSeasonCards cards, WebsiteWallet wallet, SeasonalCheckout checkout,
-    SeasonalModifiers modifiers, SeasonalHideout hideout, PerkDelivery perks, ISptLogger<SeasonalStartup> logger) : IOnLoad
+    SeasonalModifiers modifiers, SeasonalHideout hideout, PerkDelivery perks, SeasonalRewards rewards,
+    ISptLogger<SeasonalStartup> logger) : IOnLoad
 {
     internal static SeasonalCheckout Checkout { get; private set; } = null!;
     internal static WebsiteWallet Wallet { get; private set; } = null!;
@@ -16,6 +17,7 @@ public sealed class SeasonalStartup(SeasonalSaves saves, WebsiteSeasonCards card
     internal static SeasonalModifiers Modifiers { get; private set; } = null!;
     internal static SeasonalHideout Hideout { get; private set; } = null!;
     internal static PerkDelivery Perks { get; private set; } = null!;
+    internal static SeasonalRewards Rewards { get; private set; } = null!;
     internal static ISptLogger<SeasonalStartup> Logger { get; private set; } = null!;
 
     public async Task OnLoadAsync(CancellationToken cancellationToken)
@@ -27,7 +29,9 @@ public sealed class SeasonalStartup(SeasonalSaves saves, WebsiteSeasonCards card
         Modifiers = modifiers;
         Hideout = hideout;
         Perks = perks;
+        Rewards = rewards;
         Logger = logger;
+        rewards.RemoveMissingQuestConditions();
         saves.Load();
 
         var harmony = new Harmony("github.SPT-Leaderboard.Server.Seasonal");
