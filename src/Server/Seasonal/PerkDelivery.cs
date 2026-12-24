@@ -98,7 +98,7 @@ public sealed class SeasonalUpdate(SeasonalSaves saves, PerkDelivery perks) : IO
             return false;
         }
 
-        await saves.SendDueMailAsync();
+        await saves.UpdateCharactersAsync();
         return true;
     }
 }
