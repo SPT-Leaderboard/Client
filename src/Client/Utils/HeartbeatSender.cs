@@ -39,7 +39,7 @@ namespace SPTLeaderboard.Utils
 
                 request.OnSuccess = (response, code) =>
                 {
-                    Logger.LogWarning($"[HeartbeatSender] OnSuccess {response}");
+                    Logger.LogDebugInfo($"[HeartbeatSender] OnSuccess {response}");
                 };
 
                 request.OnFail = (error, code) =>
@@ -87,7 +87,7 @@ namespace SPTLeaderboard.Utils
 
                 request.OnSuccess = (response, code) =>
                 {
-                    Logger.LogWarning($"[HeartbeatSender] SendInRaid OnSuccess {response}");
+                    Logger.LogDebugInfo($"[HeartbeatSender] SendInRaid OnSuccess {response}");
                 };
 
                 request.OnFail = (error, code) =>
