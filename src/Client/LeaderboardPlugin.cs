@@ -104,8 +104,6 @@ namespace SPTLeaderboard
             new OnInitPlayerPatch().Enable();
             new OnEnemyDamagePatch().Enable();
             new OnEnemyKillPatch().Enable();
-            new OnPlayerAddedItem().Enable();
-            new OnPlayerRemovedItem().Enable();
             new WeaponModdingScreenPatch().Enable();
             new TraderScreensGroupPatch().Enable();
             new RagfairScreenPatch().Enable();

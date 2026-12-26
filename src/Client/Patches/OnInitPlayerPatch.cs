@@ -40,7 +40,10 @@ namespace SPTLeaderboard.Patches
             void SetLocalPlayer()
             {
                 if (Configuration.Settings.CanSend && __result.Status == TaskStatus.RanToCompletion && __instance && __instance.IsYourPlayer)
+                {
                     PlayerHelper.Instance.Player = __instance;
+                    plugin.TrackingLoot.Subscribe(__instance.InventoryController);
+                }
             }
         }
     }

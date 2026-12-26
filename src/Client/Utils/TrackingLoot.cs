@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EFT;
 using EFT.InventoryLogic;
+using SPTLeaderboard.Configuration;
 using SPTLeaderboard.Data;
 
 namespace SPTLeaderboard.Utils;
@@ -11,6 +12,44 @@ public class TrackingLoot
     public List<ItemData> LootedItems = new();
     public List<ItemData> PreRaidItems = new();
     private List<string> _preRaidIdItems = new();
+
+    private InventoryController _inventory;
+
+    internal void Subscribe(InventoryController inventory)
+    {
+        Unsubscribe();
+        if (inventory == null) return;
+
+        _inventory = inventory;
+        inventory.AddItemEvent += OnAdded;
+        inventory.RemoveItemEvent += OnRemoved;
+        Logger.LogDebugInfo("[TrackingLoot] Subscribed to local inventory events");
+    }
+
+    internal void Unsubscribe()
+    {
+        if (_inventory == null) return;
+
+        _inventory.AddItemEvent -= OnAdded;
+        _inventory.RemoveItemEvent -= OnRemoved;
+        _inventory = null;
+    }
+
+    private void OnAdded(AddItemEventArgs args)
+    {
+        if (!Settings.CanSend) return;
+
+        foreach (var item in args.Item.GetAllItems())
+            Add(item);
+    }
+
+    private void OnRemoved(RemoveItemEventArgs args)
+    {
+        if (!Settings.CanSend) return;
+
+        foreach (var item in args.Item.GetAllItems())
+            Remove(item);
+    }
 
     public void Add(Item item)
     {

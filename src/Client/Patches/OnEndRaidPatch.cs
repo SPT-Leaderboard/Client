@@ -20,6 +20,7 @@ namespace SPTLeaderboard.Patches
         static bool Prefix(SessionResult results)
         {
             LeaderboardPlugin.Instance.StopInRaidHeartbeat();
+            LeaderboardPlugin.Instance.TrackingLoot.Unsubscribe();
 
             if (!Settings.CanSend)
                 return true;

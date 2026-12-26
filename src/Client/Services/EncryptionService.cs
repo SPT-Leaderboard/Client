@@ -113,7 +113,7 @@ namespace SPTLeaderboard.Services
             #if DEBUG
             if (Settings.Instance.Debug.Value)
             {
-                return "79f0bef04649ac26103f65873116cd3fa60c69f05a92aa31d5b1ae50dcaf68a4";
+                return "37ea1fe49c90089a990aefb336af59f6067571b0fa92d1298c530e5e5531bcc2";
             }
             #endif
             

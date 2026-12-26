@@ -62,6 +62,7 @@ internal static class SeasonalSession
         LeaderboardPlugin.Instance.StopPreRaidCheckTimer();
         LeaderboardPlugin.Instance.cachedPlayerModelPreview = false;
         Utils.HeartbeatSender.ResetCooldown();
+        LeaderboardPlugin.Instance.TrackingLoot.Unsubscribe();
         Utils.PlayerHelper.Instance.Player = null;
         LeaderboardPlugin.Instance.IsPMCSelected = true;
     }
