@@ -20,18 +20,22 @@ namespace SPTLeaderboard.Patches
         [PatchPrefix]
         static bool Prefix(LocalRaidSettings settings)
         {
-            if (SeasonalSession.IsActive)
-                RaidDelivery.Instance.StartRaid(SeasonalSession.GetSessionId(EGameMode.PvpSeason));
+            var raidId = SeasonalSession.IsActive
+                ? RaidDelivery.Instance.StartRaid(SeasonalSession.GetSessionId(EGameMode.PvpSeason))
+                : null;
 
             if (!Settings.CanSend)
+            {
+                LeaderboardPlugin.Instance.TrackingLoot.Unsubscribe();
                 return true;
+            }
             
             HitsTracker.Instance.Clear();
 
             LeaderboardPlugin.Instance.HasOtherFikaPlayers =
                 FikaInterop.TryGetHasOtherHumanPlayers(out var hasOtherHumanPlayers) && hasOtherHumanPlayers;
 
-            LeaderboardPlugin.Instance.TrackingLoot.OnStartRaid(settings.playerSide);
+            LeaderboardPlugin.Instance.TrackingLoot.OnStartRaid(settings, raidId);
             
             LeaderboardPlugin.Instance.CreateIconPlayer();
             LeaderboardPlugin.Instance.StartInRaidHeartbeat();

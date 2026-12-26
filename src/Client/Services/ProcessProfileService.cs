@@ -116,7 +116,7 @@ namespace SPTLeaderboard.Services
             var completedQuests = ProcessQuests(pmcData, isScavRaid);
             var agressorData = GetAgressorData(resultRaid, pmcData, scavData);
             var discFromRaid = resultRaid.result == ExitStatus.Left;
-            var revenueItems = GetRaidRevenueItems(resultRaid, isScavRaid);
+            var revenueItems = LeaderboardPlugin.Instance.TrackingLoot.GetRevenueItems();
             var (isTransition, lastRaidTransitionTo) = GetTransitionData(resultRaid);
             var allAchievementsDict = GetAllAchievements(pmcData);
             var (haveDevItems, hasKappa) = ValidatePlayerItems(pmcData);
@@ -186,24 +186,6 @@ namespace SPTLeaderboard.Services
             }
 
             return (nameKiller, categoryKiller, bodyPartKilled);
-        }
-
-        /// <summary>
-        /// Calculates raid revenue
-        /// </summary>
-        private List<ItemData> GetRaidRevenueItems(SessionResult resultRaid, bool isScavRaid)
-        {
-            var preRaidItems = LeaderboardPlugin.Instance.TrackingLoot.PreRaidItems;
-            if (resultRaid.result is ExitStatus.Runner or ExitStatus.Transit or ExitStatus.Survived)
-            {
-                var revenueItems = LeaderboardPlugin.Instance.TrackingLoot.LootedItems;
-
-                return isScavRaid
-                    ? preRaidItems.Concat(revenueItems).ToList()
-                    : new List<ItemData>(revenueItems);
-            }
-
-            return isScavRaid ? new List<ItemData>() : new List<ItemData>(preRaidItems);
         }
 
         /// <summary>

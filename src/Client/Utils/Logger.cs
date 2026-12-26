@@ -13,7 +13,7 @@ public class Logger
     /// <summary>
     /// Check if debug logging is enabled
     /// </summary>
-    private static bool IsDebugEnabled
+    internal static bool IsDebugEnabled
     {
         get
         {

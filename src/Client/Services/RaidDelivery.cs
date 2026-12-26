@@ -53,15 +53,18 @@ internal sealed class RaidDelivery
 
     internal static void Create() => Instance = new RaidDelivery(Path.GetDirectoryName(GlobalData.PathToken)!);
 
-    internal void StartRaid(string profile)
+    internal string? StartRaid(string profile)
     {
         try
         {
-            Logger.LogInfo($"[RaidDelivery] Raid {_identity.Start(profile)} started");
+            var id = _identity.Start(profile);
+            Logger.LogInfo($"[RaidDelivery] Raid {id} started");
+            return id;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             Logger.LogError($"[RaidDelivery] Could not save the raid ID: {error.Message}");
+            return _identity.GetUnreported(profile);
         }
     }
 

@@ -17,25 +17,16 @@ namespace SPTLeaderboard.Patches
                 BindingFlags.Instance | BindingFlags.Public);
 
         [PatchPrefix]
-        static bool Prefix(SessionResult results)
+        static bool Prefix(LocalRaidSettings settings, SessionResult results, out bool __state)
         {
-            LeaderboardPlugin.Instance.StopInRaidHeartbeat();
-            LeaderboardPlugin.Instance.TrackingLoot.Unsubscribe();
-
-            if (!Settings.CanSend)
+            var tracker = LeaderboardPlugin.Instance.TrackingLoot;
+            __state = tracker.Finish(settings, results, Settings.CanSend);
+            if (!__state)
                 return true;
 
-            if (results.result is ExitStatus.Survived or ExitStatus.Runner or ExitStatus.Transit)
-            {
-                try
-                {
-                    LeaderboardPlugin.Instance.TrackingLoot.ReconcileLoot();
-                }
-                catch (Exception ex)
-                {
-                    Utils.Logger.LogWarning($"[TrackingLoot] Cannot verify final inventory: {ex.Message}");
-                }
-            }
+            LeaderboardPlugin.Instance.StopInRaidHeartbeat();
+            if (!Settings.CanSend)
+                return true;
 
             HeartbeatSender.Send(results.result == ExitStatus.Transit ? PlayerState.IN_TRANSIT : PlayerState.RAID_END);
             
@@ -44,9 +35,9 @@ namespace SPTLeaderboard.Patches
         }
 
         [PatchPostfix]
-        static void Postfix(LocalRaidSettings settings, SessionResult results)
+        static void Postfix(LocalRaidSettings settings, SessionResult results, bool __state)
         {
-            if (!Settings.CanSend)
+            if (!__state || !Settings.CanSend)
                 return;
 
             try

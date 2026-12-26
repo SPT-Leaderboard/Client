@@ -20,6 +20,7 @@ namespace SPTLeaderboard.Patches
                 return;
 
             var plugin = LeaderboardPlugin.Instance;
+            var generation = plugin.TrackingLoot.Generation;
             if (__result.IsCompleted)
             {
                 SetLocalPlayer();
@@ -39,11 +40,11 @@ namespace SPTLeaderboard.Patches
 
             void SetLocalPlayer()
             {
-                if (Configuration.Settings.CanSend && __result.Status == TaskStatus.RanToCompletion && __instance && __instance.IsYourPlayer)
-                {
+                if (!Configuration.Settings.CanSend || __result.Status != TaskStatus.RanToCompletion)
+                    return;
+
+                if (plugin.TrackingLoot.Subscribe(__instance, generation))
                     PlayerHelper.Instance.Player = __instance;
-                    plugin.TrackingLoot.Subscribe(__instance.InventoryController);
-                }
             }
         }
     }
