@@ -27,6 +27,7 @@ public class PlayerHelper
         EquipmentSlot.Pockets,
         EquipmentSlot.Eyewear,
         EquipmentSlot.FaceCover,
+        EquipmentSlot.Headwear,
         EquipmentSlot.Earpiece];
     
     private static readonly EquipmentSlot[] AllSlotsToSearch = [
