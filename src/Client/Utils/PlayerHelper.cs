@@ -101,10 +101,8 @@ public class PlayerHelper
         return new Vector3(unityPosition.x, unityPosition.z, unityPosition.y);
     }
     
-    public static List<ItemData> GetEquipmentItems(ESideType sideType){
-        var session = GetSession();
-        var pmcData = session?.GetProfileBySide(sideType);
-        var listEquipment = SlotsToSearch.Select(slot => pmcData.Inventory.Equipment.GetSlot(slot)?.ContainedItem);
+    public static List<ItemData> GetEquipmentItems(InventoryEquipment equipment){
+        var listEquipment = SlotsToSearch.Select(slot => equipment.GetSlot(slot)?.ContainedItem);
 
         return listEquipment.Where(i => i is not null).Where(i => !i.Parent.IsSpecialSlotAddress()).Select(item => new ItemData(item.Id, item.TemplateId.ToString(), item.StackObjectsCount, item.BackgroundColor.ToString())).ToList();
     }

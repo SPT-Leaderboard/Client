@@ -25,6 +25,18 @@ namespace SPTLeaderboard.Patches
             if (!Settings.CanSend)
                 return true;
 
+            if (results.result is ExitStatus.Survived or ExitStatus.Runner or ExitStatus.Transit)
+            {
+                try
+                {
+                    LeaderboardPlugin.Instance.TrackingLoot.ReconcileLoot();
+                }
+                catch (Exception ex)
+                {
+                    Utils.Logger.LogWarning($"[TrackingLoot] Cannot verify final inventory: {ex.Message}");
+                }
+            }
+
             HeartbeatSender.Send(results.result == ExitStatus.Transit ? PlayerState.IN_TRANSIT : PlayerState.RAID_END);
             
             Utils.Logger.LogDebugWarning("[State] Player ended raid");

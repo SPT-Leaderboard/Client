@@ -11,7 +11,9 @@ public class TrackingLoot
 {
     public List<ItemData> LootedItems = new();
     public List<ItemData> PreRaidItems = new();
-    private List<string> _preRaidIdItems = new();
+    private readonly HashSet<string> _startingIds = new();
+    private readonly HashSet<string> _startingSlotIds = new();
+    private string _profileId;
 
     private InventoryController _inventory;
 
@@ -53,7 +55,10 @@ public class TrackingLoot
 
     public void Add(Item item)
     {
-        // Check if item with this ID already exists in PreRaidItems
+        // Nested starting items are neither loot nor separately priced equipment.
+        if (_startingIds.Contains(item.Id) && !_startingSlotIds.Contains(item.Id))
+            return;
+
         var existingPreRaidItem = PreRaidItems.FirstOrDefault(x => x.Id == item.Id);
         if (existingPreRaidItem != null)
         {
@@ -74,7 +79,7 @@ public class TrackingLoot
         }
         
         // If item not found, add new one
-        if (_preRaidIdItems.Contains(item.Id))
+        if (_startingSlotIds.Contains(item.Id))
         {
             var preItemData = new ItemData(
                 item.Id,
@@ -124,14 +129,47 @@ public class TrackingLoot
     private void Clear()
     {
         PreRaidItems.Clear();
-        _preRaidIdItems.Clear();
+        _startingIds.Clear();
+        _startingSlotIds.Clear();
+        _profileId = null;
         LootedItems.Clear();
     }
 
     public void OnStartRaid(ESideType sideType)
     {
         Clear();
-        PreRaidItems = PlayerHelper.GetEquipmentItems(sideType);
-        _preRaidIdItems = PreRaidItems.Select(item => item.Id).ToList();
+        var profile = PlayerHelper.GetSession()?.GetProfileBySide(sideType);
+        var equipment = profile?.Inventory?.Equipment;
+        if (equipment == null) return;
+
+        _profileId = profile.Id;
+        PreRaidItems = PlayerHelper.GetEquipmentItems(equipment);
+        foreach (var item in PreRaidItems)
+            _startingSlotIds.Add(item.Id);
+
+        foreach (var item in equipment.GetAllItems())
+            _startingIds.Add(item.Id);
+    }
+
+    internal void ReconcileLoot()
+    {
+        if (LootedItems.Count == 0) return;
+
+        var player = PlayerHelper.Instance.Player;
+        var profile = player ? player.Profile : null;
+        var equipment = profile?.Inventory?.Equipment;
+        if (equipment == null || _profileId == null || profile.Id != _profileId)
+        {
+            Logger.LogWarning("[TrackingLoot] Missing local raid inventory, keeping event counts");
+            return;
+        }
+
+        var amounts = new Dictionary<string, int>();
+        foreach (var item in equipment.GetAllItems())
+            amounts[item.Id] = item.StackObjectsCount;
+
+        LootedItems.RemoveAll(item => !amounts.ContainsKey(item.Id) || amounts[item.Id] <= 0);
+        foreach (var item in LootedItems)
+            item.Amount = amounts[item.Id];
     }
 }
