@@ -25,7 +25,7 @@ namespace SPTLeaderboard
     [BepInIncompatibility("com.desze.uicleanup")]
     [BepInIncompatibility("com.zloymolodoy.leagueprogression")]
     [BepInIncompatibility("com.goldini50.expansionstoreplusplus")]
-    [BepInPlugin("harmonyzt.SPTLeaderboard", "SPTLeaderboard.Client", "5.2.1")]
+    [BepInPlugin("harmonyzt.SPTLeaderboard", "SPTLeaderboard.Client", "5.2.2")]
     public class LeaderboardPlugin : BasePlugin
     {
         public static LeaderboardPlugin Instance { get; private set; }

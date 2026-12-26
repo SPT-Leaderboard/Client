@@ -6,7 +6,7 @@ namespace SPTLeaderboard.Data;
 
 public static class GlobalData
 {
-    public const string Version = "5.2.1";
+    public const string Version = "5.2.2";
     
 #if DEBUG || BETA
     public const string SubVersion = "103";
