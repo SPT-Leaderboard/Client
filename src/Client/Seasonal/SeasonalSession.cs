@@ -16,9 +16,9 @@ internal static class SeasonalSession
         AllowAutoRedirect = false,
         UseCookies = false,
         UseProxy = false,
-        // A local SPT server uses a self-signed certificate.
+        // Match SPT's self-signed certificate handling only for the selected game server.
         ServerCertificateCustomValidationCallback = (request, _, _, _) =>
-            request.RequestUri?.IsLoopback == true
+            _server is { } server && request.RequestUri?.Authority == server.Authority
     })
     {
         Timeout = TimeSpan.FromSeconds(4)
@@ -97,7 +97,8 @@ internal static class SeasonalSession
     internal static void SetBackend(string? backendUrl, string sessionId, EGameMode gameMode)
     {
         if (Uri.TryCreate(backendUrl, UriKind.Absolute, out var address)
-            && address.IsLoopback && address.Scheme is "http" or "https")
+            && address.Host.Length > 0 && address.UserInfo.Length == 0
+            && address.Scheme is "http" or "https")
         {
             if (_server != address)
             {
@@ -137,8 +138,15 @@ internal static class SeasonalSession
         }
 
         sessionId ??= _launcherSession;
+        if (_server == null)
+        {
+            LeaderboardPlugin.logger.LogWarning("Cannot link the Seasonal save: missing or unsupported SPT backend URL.");
+            return false;
+        }
+
         if (!IsSessionId(sessionId))
         {
+            LeaderboardPlugin.logger.LogWarning("Cannot link the Seasonal save: missing or invalid launcher session.");
             return false;
         }
 
@@ -157,7 +165,8 @@ internal static class SeasonalSession
         }
         catch (Exception error)
         {
-            LeaderboardPlugin.logger.LogWarning($"Could not link the Seasonal save ({error.GetType().Name}).");
+            var reason = error is HttpRequestException http ? http.HttpRequestError.ToString() : error.GetType().Name;
+            LeaderboardPlugin.logger.LogWarning($"Could not link the Seasonal save ({reason}).");
             return false;
         }
     }
@@ -223,7 +232,7 @@ internal static class SeasonalSession
     {
         if (_server == null)
         {
-            throw new InvalidOperationException("The local SPT backend URL is unavailable.");
+            throw new InvalidOperationException("The SPT backend URL is unavailable.");
         }
 
         var endpoint = new Uri(_server, "/v2/shop/seasonal-characters/" + action);

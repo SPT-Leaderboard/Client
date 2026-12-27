@@ -59,7 +59,7 @@ internal sealed class CharacterSelectionPatch : ModulePatch
     {
         if (__0 == EGameMode.PvpSeason && !SeasonalSession.TryLink())
         {
-            LeaderboardPlugin.logger.LogWarning("Seasonal selection stopped because the server did not return a linked save.");
+            LeaderboardPlugin.logger.LogWarning("Seasonal selection stopped because the save could not be linked.");
             __result = NativeTask.CompletedTask;
             return false;
         }

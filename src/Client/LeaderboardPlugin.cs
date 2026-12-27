@@ -40,9 +40,7 @@ namespace SPTLeaderboard
         public bool cachedPlayerModelPreview;
         public bool engLocaleLoaded;
         public bool configLimitsUpdated;
-#if DEBUG || BETA
-        public Action Tick;
-#endif
+
         public Action FixedTick;
 
         public static ManualLogSource logger;
@@ -186,9 +184,6 @@ namespace SPTLeaderboard
             UpdateInRaidHeartbeat();
             RaidDelivery.Instance.Update();
             HandleKeybind();
-#if DEBUG || BETA
-            Tick?.Invoke();
-#endif
         }
 
         private void HandleKeybind()
