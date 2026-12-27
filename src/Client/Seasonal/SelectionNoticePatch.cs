@@ -41,6 +41,7 @@ internal sealed class SelectionNoticePatch : ModulePatch
 
         try
         {
+            SeasonalModCheck.Track(__instance, __3);
             if (!_shownInThisLaunch)
             {
                 _waitingScreen = __instance;

@@ -176,6 +176,7 @@ namespace SPTLeaderboard
         internal void Update()
         {
             SelectionNoticePatch.Update();
+            SeasonalModCheck.Update();
             if (!SeasonalSession.IsActive)
             {
                 return;

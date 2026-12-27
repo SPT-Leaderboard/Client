@@ -21,6 +21,7 @@ public static class GlobalData
     public static string ProfileUrl = $"{Settings.Instance.PhpEndpoint.Value}{Settings.Instance.PhpPath.Value}v3/v3.php";
     public static string IconUrl = $"{Settings.Instance.PhpEndpoint.Value}{Settings.Instance.PhpPath.Value}client/avatar_processor.php";
     public static string PreRaidUrl = $"{Settings.Instance.PhpEndpoint.Value}{Settings.Instance.PhpPath.Value}client/api_sync.php";
+    public static string CheckModsUrl = $"{Settings.Instance.PhpEndpoint.Value}{Settings.Instance.PhpPath.Value}client/check_mods.php";
     public static string ConfigUrl = $"{Settings.Instance.PhpEndpoint.Value}{Settings.Instance.PhpPath.Value}client/get_config.php";
     
     // Paths

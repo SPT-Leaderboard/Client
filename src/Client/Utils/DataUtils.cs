@@ -83,8 +83,12 @@ public static class DataUtils
         Logger.LogDebugInfo($"[BepinexDll] {JsonConvert.SerializeObject(GetBepinexDll())}");
         Logger.LogDebugInfo($"[ClientMods] {JsonConvert.SerializeObject(GetClientMods())}");
         
-        return GetServerMods()
-            .Concat(GetUserMods())
+        return GetServerMods().Concat(GetLocalMods()).ToList();
+    }
+
+    internal static List<string> GetLocalMods()
+    {
+        return GetUserMods()
             .Concat(GetBepinexMods())
             .Concat(GetBepinexDll())
             .Concat(GetClientMods())
@@ -95,7 +99,7 @@ public static class DataUtils
     /// Get list loaded mods from server for user
     /// </summary>
     /// <returns></returns>
-    private static List<string> GetServerMods()
+    internal static List<string> GetServerMods()
     {
         List<string> listServerMods = new List<string>();
 

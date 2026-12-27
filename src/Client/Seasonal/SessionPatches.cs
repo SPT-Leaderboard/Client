@@ -55,8 +55,17 @@ internal sealed class CharacterSelectionPatch : ModulePatch
     }
 
     [PatchPrefix]
-    private static bool Prefix(EGameMode __0, ref NativeTask __result)
+    private static bool Prefix(CharacterSelectionScreen.CharacterSelectionScreenController __instance,
+        EGameMode __0, CharacterSelectionProfileData? __1, ref NativeTask __result)
     {
+        if (__0 != EGameMode.PvpSeason)
+            SeasonalModCheck.Cancel();
+        else if (SeasonalModCheck.Defer(__instance, __1))
+        {
+            __result = NativeTask.CompletedTask;
+            return false;
+        }
+
         if (__0 == EGameMode.PvpSeason && !SeasonalSession.TryLink())
         {
             LeaderboardPlugin.logger.LogWarning("Seasonal selection stopped because the save could not be linked.");
