@@ -11,7 +11,7 @@ namespace SPTLeaderboard.Server
         public string Name { get; init; } = "SPTLeaderboard.Server";
         public string Author { get; init; } = "Harmony";
         public List<string>? Contributors { get; init; } = ["Katrin0522", "yuyui.moe", "RuKira", "xpire"];
-        public SemanticVersioning.Version Version { get; init; } = new("5.2.1");
+        public SemanticVersioning.Version Version { get; init; } = new("5.2.2");
         public SemanticVersioning.Range SptVersion { get; init; } = new("~5.0.0");
 
         public bool HasPrepatcher { get; init; } = false;
